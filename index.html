@@ -1,0 +1,2072 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#202522">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مكتب جائز العباسي">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<title>مكتب جائز العباسي | مطابقة حسابات الموزعين</title>
+<style>
+:root{
+  --ink:#202522;--panel:#292f2b;--gold:#c6a45b;--gold2:#e1c985;--ivory:#f5f1e7;
+  --muted:#9da69f;--line:#424a44;--green:#287b58;--red:#a94740;--bg:#171b19
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ivory);font-family:Tahoma,Arial,sans-serif;line-height:1.55;padding-bottom:74px}
+header{padding:16px 20px;background:linear-gradient(110deg,#202522,#343b35);border-bottom:1px solid var(--gold)}
+.head{max-width:1400px;margin:auto;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+h1{font-size:21px;margin:0;color:var(--gold2)}.sub{color:#c2c8c2;font-size:12px}
+main{max-width:1400px;margin:18px auto;padding:0 14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+button,.btn{border:1px solid var(--line);background:#303832;color:var(--ivory);padding:9px 13px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;transition:.15s}
+button:hover,.btn:hover{border-color:var(--gold);color:var(--gold2)}
+button.primary{background:var(--gold);color:#1d211e;border-color:var(--gold)}
+button.danger{background:#492b29;border-color:#75413c}
+button.sm{padding:5px 9px;font-size:12px;border-radius:6px}
+button.active{background:var(--gold);color:#1d211e;border-color:var(--gold)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 5px 20px #0002}
+h2{font-size:17px;margin:0 0 12px;color:var(--gold2)}
+h3{font-size:14px;margin:12px 0;color:#e7d9b5}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:10px}
+label{display:block;font-size:12px;color:#c3cbc4;margin-bottom:5px}
+input,select,textarea{width:100%;padding:10px;border-radius:7px;border:1px solid #505a52;background:#1e2420;color:var(--ivory);font:inherit;min-width:0}
+input[readonly]{background:#181d1a;color:var(--gold2);font-weight:700;border-color:#444b3c}
+input:focus,select:focus{outline:1px solid var(--gold)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:9px}
+table{border-collapse:collapse;width:100%;min-width:780px;font-size:13px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{background:#343c36;color:var(--gold2);position:sticky;top:0}
+tr:hover td{background:#ffffff08}
+.num{font-variant-numeric:tabular-nums}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.metric{background:#202723;border:1px solid var(--line);padding:13px;border-radius:9px}
+.metric small{color:var(--muted)}.metric strong{display:block;font-size:20px;color:var(--gold2);margin-top:5px}
+.note{font-size:12px;color:#bdc6be}
+.warn{color:#f0c77b;font-weight:700}.good{color:#80c9a1;font-weight:700}.bad{color:#e99a91;font-weight:700}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}
+.badge.ok{background:#1e4635;color:#8ee0b5;border:1px solid #2c6b50}
+.badge.diff{background:#4d2623;color:#f3a8a0;border:1px solid #7c3b36}
+.badge.type-in{background:#1c3c2f;color:#86d4aa}
+.badge.type-out{background:#4a2b25;color:#f2aa9f}
+.badge.karat{background:#343123;color:#e7c873;border:1px solid #6b5b2b}
+.hidden{display:none!important}
+.print-only,.print-watermark{display:none}
+.empty{text-align:center;color:var(--muted);padding:20px}
+.toast{position:fixed;bottom:78px;left:50%;transform:translateX(-50%);background:#202522;border:1px solid var(--gold);color:var(--gold2);padding:10px 18px;border-radius:999px;font-size:13px;font-weight:700;z-index:999;box-shadow:0 6px 24px #0008;opacity:0;pointer-events:none;transition:.2s}
+.toast.show{opacity:1}
+.toast.err{background:#49201d;border-color:#e06c64;color:#ffd4d0}
+.toast.warn{background:#3a2f15;border-color:#f0c77b;color:#ffe6b3}
+.modal-backdrop{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px}
+.modal-box{background:var(--panel);border:1px solid var(--gold);border-radius:12px;padding:18px;width:100%;max-width:380px;box-shadow:0 10px 35px #000a}
+.modal-box h3{margin:0 0 8px;color:var(--gold2);font-size:16px}
+.auth-overlay{position:fixed;inset:0;background:radial-gradient(circle at top,#28302b,#141816);z-index:1100;display:flex;align-items:flex-start;justify-content:center;padding:14px 12px 92px;overflow-y:auto}
+.auth-card{background:var(--panel);border:1px solid var(--gold);border-radius:14px;padding:16px;width:100%;max-width:500px;margin:auto;box-shadow:0 16px 45px #000c}
+.auth-tabs{display:flex;gap:8px;margin-bottom:12px}
+.auth-tabs button{flex:1}
+.auth-sec{font-size:11px;font-weight:700;color:var(--gold2);margin:10px 0 6px;padding-bottom:3px;border-bottom:1px solid var(--line)}
+.auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.auth-grid .full{grid-column:1 / -1}
+.auth-card input{padding:8px 10px;font-size:13px}
+.mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:#1e2420;border-top:1px solid var(--gold);z-index:900;padding:6px 4px;justify-content:space-around;gap:2px}
+.mobile-nav button{flex:1;padding:7px 2px;font-size:11px;border:none;background:transparent;color:var(--muted);border-radius:6px}
+.mobile-nav button.active{color:#1d211e;background:var(--gold)}
+footer{color:var(--muted);font-size:11px;text-align:center;padding:18px}
+@media(max-width:800px){
+  .grid{grid-template-columns:repeat(2,minmax(130px,1fr))}
+  .cards{grid-template-columns:repeat(2,1fr)}
+  main{padding:0 10px}.panel{padding:12px}
+}
+@media(max-width:680px){
+  .tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;gap:6px}
+  .tabs button{flex:0 0 auto;padding:8px 11px;font-size:12px}
+  .mobile-nav{display:none!important}
+  body{padding-bottom:18px}
+  h1{font-size:18px}
+}
+@media print{
+  body{background:white;color:#111;padding-bottom:0}
+  header,.tabs,.mobile-nav,.actions,.no-print,.toast,footer{display:none!important}
+  .print-only{display:block!important;margin-bottom:12px;padding:10px 14px;border-radius:8px}
+  main{max-width:none;margin:0}
+  .tablewrap{overflow:visible;border-radius:6px}
+  table{min-width:0;font-size:10.5px}
+  .panel{background:white;color:#111;border:1px solid #aaa;box-shadow:none;page-break-inside:avoid}
+  .stmt-break{page-break-after:always}
+  .stmt-break:last-child{page-break-after:auto}
+  .note{color:#333}
+
+  /* الطباعة العادية (أبيض وأسود) */
+  body.print-bw .print-only{border:1px solid #333;background:#f5f5f5;color:#111}
+  body.print-bw th{background:#eee;color:#111}
+  body.print-bw td,body.print-bw th{border-color:#bbb}
+  body.print-bw h2{color:#111}
+  body.print-bw .good,body.print-bw .bad,body.print-bw .warn{color:#111}
+  body.print-bw .badge{background:#eee;color:#111;border:1px solid #666}
+
+  /* الطباعة الملونة */
+  body.print-color{ -webkit-print-color-adjust:exact; print-color-adjust:exact }
+  body.print-color .print-only{background:#202522;color:#f5f1e7;border:2px solid #c6a45b}
+  body.print-color .print-only strong{color:#e1c985}
+  body.print-color .panel{border:1px solid #c6a45b;background:#fffdfa}
+  body.print-color h2{color:#8a6b24}
+  body.print-color th{background:#292f2b;color:#e1c985}
+  body.print-color td,body.print-color th{border-color:#d8c89e}
+  body.print-color .good{color:#176b46}
+  body.print-color .bad{color:#a82f28}
+  body.print-color .badge.ok{background:#dff5ea;color:#176b46;border:1px solid #7ec9a4}
+  body.print-color .badge.diff{background:#fde8e6;color:#a82f28;border:1px solid #e6a29c}
+  body.print-color .badge.karat{background:#faf2dc;color:#7a5b14;border:1px solid #d4b464}
+  .print-watermark{
+    display:flex!important;position:fixed;inset:0;align-items:center;justify-content:center;
+    pointer-events:none;z-index:999;font-size:62px;font-weight:700;
+    transform:rotate(-28deg);white-space:nowrap;user-select:none;
+    color:rgba(0,0,0,0.07);
+  }
+  body.print-color .print-watermark{color:rgba(176,138,54,0.15)}
+}
+</style>
+</head>
+<body>
+<div class="print-watermark">مكتب جائز العباسي</div>
+<div id="authOverlay" class="auth-overlay hidden">
+  <div class="auth-card">
+    <h1 style="text-align:center;margin-bottom:4px">مكتب جائز العباسي</h1>
+    <p class="note" style="text-align:center;margin:0 0 14px">نظام مطابقة حسابات الموزعين</p>
+    <div class="auth-tabs">
+      <button id="tabLoginBtn" class="active" onclick="switchAuthTab('login')">تسجيل الدخول</button>
+      <button id="tabRegBtn" onclick="switchAuthTab('register')">اشتراك جديد</button>
+    </div>
+
+    <form id="loginForm" onsubmit="event.preventDefault();doLogin();">
+      <div style="margin-bottom:10px"><label>اسم المستخدم أو البريد الإلكتروني</label><input id="loginUser" name="username" autocomplete="username" placeholder="اسم المستخدم أو البريد"></div>
+      <div style="margin-bottom:10px"><label>كلمة المرور</label><input id="loginPass" name="password" type="password" autocomplete="current-password" placeholder="كلمة المرور"></div>
+      <label style="display:flex;align-items:center;gap:8px;margin-bottom:10px;cursor:pointer;font-size:12px;color:var(--gold2)">
+        <input id="rememberLogin" type="checkbox" checked style="width:auto;margin:0">
+        حفظ اسم المستخدم وكلمة المرور
+      </label>
+      <div id="loginErr" class="bad" style="font-size:12px;margin-bottom:8px"></div>
+      <button type="submit" class="primary" style="width:100%">دخول</button>
+    </form>
+
+    <div id="registerForm" class="hidden">
+      <div class="auth-sec">البيانات الشخصية</div>
+      <div class="auth-grid">
+        <div class="full"><label>الاسم</label><input id="regName" placeholder="الاسم الكامل" oninput="updateAutoRegFields()"></div>
+        <div><label>العمر</label><input id="regAge" type="number" min="15" max="110" placeholder="العمر"></div>
+        <div><label>رقم التلفون</label><input id="regPhone" type="tel" placeholder="رقم الهاتف" oninput="updateAutoRegFields()"></div>
+      </div>
+
+      <div class="auth-sec">مكان الإقامة والنشاط</div>
+      <div class="auth-grid">
+        <div><label>الدولة</label><input id="regCountry" placeholder="مثال: اليمن" oninput="updateAutoRegFields()"></div>
+        <div><label>المدينة</label><input id="regCity" placeholder="مثال: صنعاء" oninput="updateAutoRegFields()"></div>
+        <div><label>المنطقة</label><input id="regArea" placeholder="مثال: حدة" oninput="updateAutoRegFields()"></div>
+        <div><label>طبيعة النشاط</label><input id="regActivity" placeholder="تجارة ذهب / موزع" oninput="updateAutoRegFields()"></div>
+      </div>
+
+      <div class="auth-sec">بيانات الحساب والأمان</div>
+      <div class="auth-grid">
+        <div class="full"><label>البريد الإلكتروني</label><input id="regEmail" type="email" placeholder="example@mail.com" oninput="updateAutoRegFields()"></div>
+        <div><label>اسم المستخدم (تلقائي)</label><input id="regUsername" readonly placeholder="تلقائي"></div>
+        <div><label>اسم البيان (تلقائي)</label><input id="regStatementName" readonly placeholder="تلقائي"></div>
+        <div><label>كلمة المرور</label><input id="regPassword" type="password" placeholder="كلمة المرور"></div>
+        <div><label>تأكيد كلمة المرور</label><input id="regPasswordConfirm" type="password" placeholder="تأكيد المرور"></div>
+      </div>
+
+      <div id="regErr" class="bad" style="font-size:12px;margin:8px 0"></div>
+      <button class="primary" style="width:100%;margin-top:6px" onclick="doRegister()">تسجيل الاشتراك</button>
+    </div>
+  </div>
+</div>
+<header>
+  <div class="head">
+    <div>
+      <h1>مكتب جائز العباسي | مطابقة حسابات الموزعين</h1>
+      <div class="sub">وحدة المطابقة الدفترية والمستندية والجرد الفعلي · المكافئ عيار 21 · يعمل بدون إنترنت</div>
+    </div>
+    <div class="actions no-print" style="margin-top:0;align-items:center">
+      <button class="sm primary" onclick="openAIModal()">✨ الذكاء الاصطناعي</button>
+      <button class="sm" onclick="printReport('color')">طباعة ملونة</button>
+      <button class="sm" onclick="printReport('bw')">طباعة عادية</button>
+      <span class="sub" id="userBadge"></span>
+      <button id="logoutBtn" class="sm danger hidden" onclick="logoutUser()">خروج</button>
+      <span class="sub" id="dbStatus">جاري الاتصال بقاعدة البيانات...</span>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="tabs no-print" id="desktopTabs">
+  <button class="active" data-tab="dashboard">لوحة الملخص</button>
+  <button data-tab="distributors">الموزعون</button>
+  <button data-tab="opening">الأرصدة الافتتاحية</button>
+  <button data-tab="transactions">الحركات</button>
+  <button data-tab="documents">السندات</button>
+  <button data-tab="stocktake">الجرد الفعلي</button>
+  <button data-tab="reconciliation">المطابقة والتقارير</button>
+  <button data-tab="backup">النسخ الاحتياطي</button>
+</div>
+
+<section id="dashboard" class="tab">
+  <div class="cards" id="metrics"></div>
+  <div id="dashAlerts"></div>
+  <div class="panel">
+    <h2>ميزان الحركة الإجمالي (المكافئ عيار 21 والأجور)</h2>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th rowspan="2">المصدر المحاسبي</th><th colspan="2">الرصيد الافتتاحي</th><th colspan="2">(+) إجمالي الوارد</th><th colspan="2">(−) إجمالي الصادر</th><th colspan="2">(=) الرصيد الختامي</th></tr>
+          <tr><th>مكافئ 21 (جم)</th><th>أجور (ريال)</th><th>مكافئ 21 (جم)</th><th>أجور (ريال)</th><th>مكافئ 21 (جم)</th><th>أجور (ريال)</th><th>مكافئ 21 (جم)</th><th>أجور (ريال)</th></tr>
+        </thead>
+        <tbody id="dashBalanceRows"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>مصفوفة رقابة المطابقة حسب الموزع</h2>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th rowspan="2">الموزع</th><th colspan="2">الدفتري الختامي</th><th colspan="2">المستندي الختامي</th><th colspan="2">الفرق (مستندي − دفتري)</th><th rowspan="2">الجرد (مكافئ 21)</th><th rowspan="2">الحالة</th><th rowspan="2" class="no-print">إجراء</th></tr>
+          <tr><th>مكافئ 21</th><th>أجور</th><th>مكافئ 21</th><th>أجور</th><th>ذهب</th><th>أجور</th></tr>
+        </thead>
+        <tbody id="dashDiffRows"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>آخر القيود والحركات المسجلة</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>التاريخ</th><th>الموزع</th><th>النوع</th><th>المصدر</th><th>العيار</th><th>الكمية (جم)</th><th>المكافئ 21 (جم)</th><th>أجرة الجرام</th><th>إجمالي الأجور (ريال)</th></tr></thead>
+        <tbody id="recentRows"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="distributors" class="tab hidden">
+  <div class="panel">
+    <h2 id="dFormTitle">إضافة موزع</h2>
+    <input type="hidden" id="dEditId">
+    <div class="grid">
+      <div><label>اسم الموزع</label><input id="dName" placeholder="اسم الموزع"></div>
+      <div><label>رقم/رمز الموزع</label><input id="dCode" placeholder="اختياري"></div>
+      <div><label>رقم الهاتف (للمشاركة)</label><input id="dPhone" placeholder="اختياري"></div>
+      <div><label>ملاحظات</label><input id="dNote" placeholder="اختياري"></div>
+    </div>
+    <div class="actions">
+      <button class="primary" onclick="saveDistributor()">حفظ الموزع</button>
+      <button id="dCancelBtn" class="hidden" onclick="resetDistributorForm()">إلغاء التعديل</button>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>دليل الموزعين</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>الرمز</th><th>الموزع</th><th>الهاتف</th><th>ملاحظات</th><th>الإجراءات</th></tr></thead>
+        <tbody id="distributorRows"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="opening" class="tab hidden">
+  <div class="panel">
+    <h2 id="oFormTitle">تسجيل الرصيد الافتتاحي</h2>
+    <input type="hidden" id="oEditId">
+    <div class="grid">
+      <div><label>الموزع</label><select id="oDistributor"></select></div>
+      <div><label>المصدر</label><select id="oSource" onchange="updateRefLabel('o')"><option value="ledger">السجلات الدفترية</option><option value="document">السندات المؤيدة</option></select></div>
+      <div><label>طبيعة الرصيد</label><select id="oSign"><option value="1">له / موجب (+)</option><option value="-1">عليه / سالب (−)</option></select></div>
+      <div><label>العيار</label><select id="oKarat" onchange="updateEqPreview('o')"><option value="21">عيار 21</option><option value="22">عيار 22</option><option value="24">عيار 24</option><option value="18">عيار 18</option><option value="">غير محدد</option></select></div>
+      <div><label>العدد (اختياري)</label><input id="oQty" type="number" step="1" min="0" placeholder="اختياري"></div>
+      <div><label>الكمية / الوزن (جرام)</label><input id="oGold" type="number" step="0.001" value="0" oninput="onWeightOrRateChange('o')"></div>
+      <div><label>المكافئ عيار 21 (جم)</label><input id="oEq21" readonly value="0.000"></div>
+      <div><label>أجرة الجرام (ريال/جم)</label><input id="oWageRate" type="number" step="1" min="0" placeholder="اختياري" oninput="onRateChange('o')"></div>
+      <div><label>إجمالي الأجور (ريال)</label><input id="oWages" type="number" step="1" value="0" oninput="onTotalWagesChange('o')"></div>
+      <div><label>التاريخ</label><input id="oDate" type="date"></div>
+      <div><label id="oRefLabel">رقم القيد / الصفحة</label><input id="oRef" placeholder="مثال: قيد 12 / ص 4"></div>
+    </div>
+    <p class="note">اختر «له (+)» أو «عليه (−)» بدل كتابة الإشارة السالبة. وعند مطابقة الرصيد الافتتاحي بين الدفتر والمستند، يمكنك حفظهما معاً بضغطة واحدة.</p>
+    <div class="actions">
+      <button class="primary" onclick="saveOpening(false)">حفظ الرصيد</button>
+      <button id="oSaveBothBtn" onclick="saveOpening(true)">حفظ للدفتري والمستندي معاً</button>
+      <button id="oCancelBtn" class="hidden" onclick="resetOpeningForm()">إلغاء التعديل</button>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>ملخص حركة الأرصدة حسب الموزع والمصدر (بالمكافئ عيار 21)</h2>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th rowspan="2">الموزع</th><th rowspan="2">المصدر</th><th colspan="2">الافتتاحي</th><th colspan="2">الوارد (+)</th><th colspan="2">الصادر (−)</th><th colspan="2">الختامي (=)</th></tr>
+          <tr><th>مكافئ 21</th><th>إجمالي الأجور</th><th>مكافئ 21</th><th>إجمالي الأجور</th><th>مكافئ 21</th><th>إجمالي الأجور</th><th>مكافئ 21</th><th>إجمالي الأجور</th></tr>
+        </thead>
+        <tbody id="openingSummaryRows"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>سجل الأرصدة الافتتاحية المدخلة</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>الموزع</th><th>المصدر</th><th>التاريخ</th><th>العيار</th><th>العدد</th><th>الكمية (جم)</th><th>المكافئ 21 (جم)</th><th>أجرة الجرام</th><th>إجمالي الأجور (ريال)</th><th>القيد/الصفحة/السند</th><th>الإجراءات</th></tr></thead>
+        <tbody id="openingRows"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="transactions" class="tab hidden">
+  <div class="panel">
+    <h2 id="tFormTitle">تسجيل حركة حساب</h2>
+    <input type="hidden" id="tEditId">
+    <div class="grid">
+      <div><label>الموزع</label><select id="tDistributor"></select></div>
+      <div><label>المصدر</label><select id="tSource" onchange="updateRefLabel('t')"><option value="ledger">السجلات الدفترية</option><option value="document">السندات المؤيدة</option></select></div>
+      <div><label>نوع الحركة</label><select id="tType"><option value="in">وارد (+)</option><option value="out">صادر (−)</option></select></div>
+      <div><label>التاريخ</label><input id="tDate" type="date"></div>
+      <div><label>العيار</label><select id="tKarat" onchange="updateEqPreview('t')"><option value="21">عيار 21</option><option value="22">عيار 22</option><option value="24">عيار 24</option><option value="18">عيار 18</option><option value="">غير محدد</option></select></div>
+      <div><label>العدد (اختياري)</label><input id="tQty" type="number" step="1" min="0" placeholder="اختياري"></div>
+      <div><label>الكمية / الوزن (جرام)</label><input id="tGold" type="number" step="0.001" value="0" oninput="onWeightOrRateChange('t')"></div>
+      <div><label>المكافئ عيار 21 (جم)</label><input id="tEq21" readonly value="0.000"></div>
+      <div><label>أجرة الجرام (ريال/جم)</label><input id="tWageRate" type="number" step="1" min="0" placeholder="سعر الجرام" oninput="onRateChange('t')"></div>
+      <div><label>إجمالي الأجور (ريال)</label><input id="tWages" type="number" step="1" value="0" oninput="onTotalWagesChange('t')"></div>
+      <div><label id="tRefLabel">رقم القيد / الصفحة</label><input id="tRef" placeholder="مثال: قيد 12 / ص 4"></div>
+      <div><label>البيان</label><input id="tNote" placeholder="تفاصيل الحركة"></div>
+    </div>
+    <p class="note">إجمالي الأجور (ريال) = الكمية (جرام) × أجرة الجرام (ريال). اترك أجرة الجرام فارغة إذا أردت إدخال إجمالي الأجور مباشرة.</p>
+    <div class="actions">
+      <button class="primary" onclick="saveTransaction()">حفظ الحركة</button>
+      <button id="tCancelBtn" class="hidden" onclick="resetTransactionForm()">إلغاء التعديل</button>
+      <label class="btn">استيراد حركات CSV <input type="file" accept=".csv,text/csv" style="display:none" onchange="importTransactionsCSV(event)"></label>
+      <button onclick="downloadCSVTemplate()">نموذج CSV للاستيراد</button>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>سجل الحركات والبحث</h2>
+    <div class="grid" style="margin-bottom:12px">
+      <div><label>تصفية بالموزع</label><select id="tfDist" onchange="renderTransactions()"><option value="all">الكل</option></select></div>
+      <div><label>المصدر</label><select id="tfSource" onchange="renderTransactions()"><option value="all">الكل</option><option value="ledger">دفترية</option><option value="document">مستندية</option></select></div>
+      <div><label>العيار</label><select id="tfKarat" onchange="renderTransactions()"><option value="all">الكل</option><option value="21">عيار 21</option><option value="22">عيار 22</option><option value="24">عيار 24</option><option value="18">عيار 18</option><option value="none">غير محدد</option></select></div>
+      <div><label>النوع</label><select id="tfType" onchange="renderTransactions()"><option value="all">الكل</option><option value="in">وارد</option><option value="out">صادر</option></select></div>
+      <div><label>بحث (قيد/صفحة/سند/بيان)</label><input id="tfQuery" placeholder="ابحث بالقيد أو الصفحة أو السند..." oninput="renderTransactions()"></div>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>التاريخ</th><th>الموزع</th><th>المصدر</th><th>النوع</th><th>العيار</th><th>العدد</th><th>الكمية (جم)</th><th>المكافئ 21 (جم)</th><th>أجرة الجرام</th><th>إجمالي الأجور (ريال)</th><th>القيد/الصفحة/السند</th><th>البيان</th><th>الإجراءات</th></tr></thead>
+        <tbody id="transactionRows"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="documents" class="tab hidden">
+  <div class="panel">
+    <h2>سجل السندات المؤيدة</h2>
+    <p class="note">تُسجل السندات من تبويب الحركات باختيار «السندات المؤيدة». يعرض هذا القسم السندات فقط مع أجرة الجرام وإجمالي الأجور.</p>
+    <div class="grid" style="margin-bottom:12px">
+      <div><label>تصفية بالموزع</label><select id="dfDist" onchange="renderDocuments()"><option value="all">الكل</option></select></div>
+      <div><label>العيار</label><select id="dfKarat" onchange="renderDocuments()"><option value="all">الكل</option><option value="21">عيار 21</option><option value="22">عيار 22</option><option value="24">عيار 24</option><option value="18">عيار 18</option><option value="none">غير محدد</option></select></div>
+      <div><label>بحث برقم السند أو البيان</label><input id="dfQuery" placeholder="رقم السند..." oninput="renderDocuments()"></div>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>التاريخ</th><th>الموزع</th><th>نوع الحركة</th><th>العيار</th><th>العدد</th><th>الكمية (جم)</th><th>المكافئ 21 (جم)</th><th>أجرة الجرام</th><th>إجمالي الأجور (ريال)</th><th>رقم السند</th><th>البيان</th></tr></thead>
+        <tbody id="documentRows"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="stocktake" class="tab hidden">
+  <div class="panel">
+    <h2 id="sFormTitle">إدخال نتيجة الجرد الفعلي</h2>
+    <input type="hidden" id="sEditId">
+    <div class="grid">
+      <div><label>الموزع</label><select id="sDistributor"></select></div>
+      <div><label>تاريخ الجرد</label><input id="sDate" type="date"></div>
+      <div><label>العيار</label><select id="sKarat" onchange="updateEqPreview('s')"><option value="21">عيار 21</option><option value="22">عيار 22</option><option value="24">عيار 24</option><option value="18">عيار 18</option><option value="">غير محدد</option></select></div>
+      <div><label>العدد (اختياري)</label><input id="sQty" type="number" step="1" min="0" placeholder="اختياري"></div>
+      <div><label>وزن الذهب الفعلي (جرام)</label><input id="sGold" type="number" step="0.001" value="0" oninput="onWeightOrRateChange('s')"></div>
+      <div><label>المكافئ عيار 21 (جم)</label><input id="sEq21" readonly value="0.000"></div>
+      <div><label>أجرة الجرام (ريال/جم)</label><input id="sWageRate" type="number" step="1" min="0" placeholder="اختياري" oninput="onRateChange('s')"></div>
+      <div><label>إجمالي الأجور/الرصيد الفعلي (ريال)</label><input id="sWages" type="number" step="1" value="0" oninput="onTotalWagesChange('s')"></div>
+      <div><label>محضر/مرجع الجرد</label><input id="sRef" placeholder="رقم محضر الجرد"></div>
+      <div><label>ملاحظات</label><input id="sNote" placeholder="ملاحظات الجرد"></div>
+    </div>
+    <div class="actions">
+      <button class="primary" onclick="saveStocktake()">حفظ الجرد</button>
+      <button id="sCancelBtn" class="hidden" onclick="resetStocktakeForm()">إلغاء التعديل</button>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>محاضر الجرد</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>التاريخ</th><th>الموزع</th><th>العيار</th><th>العدد</th><th>الكمية الفعلية (جم)</th><th>المكافئ 21 (جم)</th><th>أجرة الجرام</th><th>إجمالي الأجور (ريال)</th><th>المرجع</th><th>ملاحظات</th><th>الإجراءات</th></tr></thead>
+        <tbody id="stockRows"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="reconciliation" class="tab hidden">
+  <div class="panel no-print">
+    <h2>إعداد كشف المطابقة</h2>
+    <div class="grid">
+      <div><label>الموزع</label><select id="rDistributor"><option value="all">جميع الموزعين</option></select></div>
+      <div><label>العيار</label><select id="rKarat"><option value="all">جميع الأعيرة</option><option value="21">عيار 21</option><option value="22">عيار 22</option><option value="24">عيار 24</option><option value="18">عيار 18</option></select></div>
+      <div><label>وحدة الاحتساب</label><select id="rWeightMode"><option value="eq21">المكافئ عيار 21 (القياسي)</option><option value="raw">الوزن الفعلي كما أُدخل</option></select></div>
+      <div><label>تاريخ من</label><input id="rFrom" type="date"></div>
+      <div><label>تاريخ إلى</label><input id="rTo" type="date"></div>
+      <div><label>أساس الفرق</label><select id="rBasis"><option value="document-ledger">المستندي − الدفتري</option><option value="ledger-document">الدفتري − المستندي</option></select></div>
+      <div><label>نمط الطباعة</label><select id="rPrintStyle"><option value="color">طباعة ملونة</option><option value="bw">طباعة عادية (أبيض وأسود)</option></select></div>
+    </div>
+    <div class="actions no-print">
+      <button class="primary" onclick="renderReport()">إنشاء تقرير المطابقة</button>
+      <button class="primary" style="background:#287b58;border-color:#3aa376;color:#fff" onclick="printAccountStatement('ledger')">📒 طباعة كشف السجلات (الدفتري)</button>
+      <button class="primary" style="background:#38597a;border-color:#537ea8;color:#fff" onclick="printAccountStatement('document')">🧾 طباعة كشف السندات (المؤيدة)</button>
+      <button onclick="printReport('color')">طباعة ملونة</button>
+      <button onclick="printReport('bw')">طباعة عادية</button>
+      <button onclick="copyWhatsAppSummary()">نسخ ملخص واتساب</button>
+      <button onclick="sendWhatsAppToDistributor()">إرسال واتساب للموزع</button>
+      <button onclick="exportReportCSV()">تصدير كشف المطابقة CSV</button>
+      <button onclick="exportTransactionsCSV()">تصدير سجل الحركات CSV</button>
+    </div>
+    <p class="note">معادلة التحويل إلى العيار المكافئ 21: الوزن المكافئ = الوزن الفعلي × (العيار ÷ 21) · إجمالي الأجور = الكمية × أجرة الجرام.</p>
+  </div>
+  <div id="printBanner" class="print-only"></div>
+  <div id="reportOutput"></div>
+</section>
+
+<section id="backup" class="tab hidden">
+  <div class="panel">
+    <h2>قفل الحذف بكلمة مرور (حماية البيانات)</h2>
+    <div class="grid">
+      <div><label>حالة قفل الحذف</label><input id="delLockStatus" readonly value="غير مفعّل"></div>
+      <div><label>كلمة المرور الحالية (عند التغيير/الإلغاء)</label><input id="delPassOld" type="password" placeholder="اتركه فارغاً عند التفعيل لأول مرة"></div>
+      <div><label>كلمة مرور الحذف الجديدة</label><input id="delPassNew" type="password" placeholder="أدخل كلمة مرور الحذف"></div>
+    </div>
+    <div class="actions">
+      <button class="primary" onclick="setDeletePassword()">تفعيل / تحديث كلمة المرور</button>
+      <button class="danger" onclick="removeDeletePassword()">إلغاء القفل</button>
+    </div>
+    <p class="note">عند التفعيل، لن يتمكن أي مستخدم من حذف موزع أو رصيد افتتاحي أو حركة أو جرد أو مسح البيانات إلا بعد إدخال كلمة المرور.</p>
+  </div>
+  <div class="panel">
+    <h2>الربط والمزامنة مع السيرفر (VPS)</h2>
+    <div class="grid">
+      <div><label>حالة الربط</label><input id="syncStatusText" readonly value="وضع محلي (بدون سيرفر)"></div>
+      <div><label>رابط السيرفر (اختياري عند التشغيل الخارجي)</label><input id="syncUrl" placeholder="اتركه فارغاً عند الفتح من السيرفر نفسه"></div>
+      <div><label>رمز الحماية PIN (اختياري)</label><input id="syncPin" type="password" placeholder="إذا كان مفعّلاً في السيرفر"></div>
+    </div>
+    <div class="actions">
+      <button class="primary" onclick="connectAndPull()">اتصال وجلب البيانات من السيرفر</button>
+      <button onclick="pushLocalToServer()">رفع البيانات المحلية إلى السيرفر</button>
+      <button onclick="saveSyncSettings()">حفظ الإعدادات</button>
+    </div>
+    <p class="note">عند تشغيل التطبيق من سيرفر VPS، يتم الحفظ والمزامنة تلقائياً في قاعدة بيانات SQLite المركزية لتتشارك نفس البيانات بين جميع الهواتف.</p>
+  </div>
+  <div class="panel">
+    <h2>النسخ الاحتياطي والاستعادة</h2>
+    <p class="note">البيانات محفوظة محلياً في جهازك عبر IndexedDB. احتفظ بنسخة JSON دورياً قبل مسح المتصفح أو تغيير الجهاز.</p>
+    <div class="actions">
+      <button class="primary" onclick="backupJSON()">تنزيل نسخة احتياطية JSON</button>
+      <label class="btn">استعادة نسخة JSON <input id="restoreFile" type="file" accept=".json,application/json" style="display:none" onchange="restoreJSON(event)"></label>
+      <button class="danger" onclick="clearAll()">حذف جميع البيانات</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<nav class="mobile-nav no-print" id="mobileNav">
+  <button class="active" data-tab="dashboard">الملخص</button>
+  <button data-tab="distributors">الموزعون</button>
+  <button data-tab="transactions">الحركات</button>
+  <button data-tab="reconciliation">المطابقة</button>
+  <button data-tab="backup">النسخ</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+<div id="delModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <h3>تأكيد الحذف</h3>
+    <p id="delModalMsg" class="note" style="font-size:13px;color:var(--ivory);margin:0 0 10px"></p>
+    <div id="delModalPassWrap" class="hidden" style="margin-bottom:10px">
+      <label>كلمة مرور الحذف</label>
+      <input id="delModalInput" type="password" placeholder="أدخل كلمة مرور الحذف">
+      <div id="delModalErr" class="bad" style="font-size:12px;margin-top:5px"></div>
+    </div>
+    <div class="actions" style="margin-top:10px">
+      <button id="delModalConfirm" class="danger">تأكيد الحذف</button>
+      <button id="delModalCancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+<div id="aiModal" class="modal-backdrop hidden">
+  <div class="modal-box" style="max-width:660px;max-height:90vh;overflow:auto;border-color:var(--gold)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap">
+      <h3 style="margin:0">✨ المساعد الذكي — مكتب جائز العباسي</h3>
+      <div style="display:flex;gap:6px">
+        <button class="sm" onclick="toggleAISettings()">⚙️ ربط Gemini / ChatGPT / Claude</button>
+        <button class="sm" onclick="closeAIModal()">إغلاق</button>
+      </div>
+    </div>
+    <div id="aiSettingsBox" class="hidden" style="background:#1a201c;border:1px solid var(--gold);border-radius:8px;padding:10px;margin-bottom:10px">
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px">
+        <div>
+          <label>محرك الذكاء الاصطناعي</label>
+          <select id="aiProvider">
+            <option value="local">المحلي المدمج (بدون إنترنت / مجاني)</option>
+            <option value="gemini">Google Gemini</option>
+            <option value="openai">OpenAI ChatGPT</option>
+            <option value="claude">Anthropic Claude</option>
+          </select>
+        </div>
+        <div>
+          <label>مفتاح الربط (API Key)</label>
+          <input id="aiApiKey" type="password" placeholder="أدخل API Key للمزود المختار">
+        </div>
+      </div>
+      <div class="actions" style="margin-top:8px">
+        <button class="sm primary" onclick="saveAISettings()">حفظ إعدادات الربط</button>
+        <span class="note" id="aiProviderStatus"></span>
+      </div>
+    </div>
+    <div class="actions" style="margin:0 0 10px">
+      <button class="sm primary" onclick="showAISection('analysis');runAIAnalysis('diffs')">تحليل الفروقات</button>
+      <button class="sm" onclick="showAISection('analysis');runAIAnalysis('violations')">فحص التجاوزات</button>
+      <button class="sm" onclick="showAISection('analysis');runAIAnalysis('summary')">ملخص تنفيذي</button>
+      <button class="sm" onclick="showAISection('analysis');fetchLiveGoldPrice()">🌍 سعر الذهب الآن</button>
+      <button class="sm primary" style="background:#287b58;border-color:#3aa376;color:#fff" onclick="showAISection('import')">📥 استيراد وترتيب كشف حساب</button>
+    </div>
+
+    <div id="aiAnalysisPane">
+      <div id="aiOutput" style="background:#1a201c;border:1px solid var(--line);border-radius:9px;padding:12px;max-height:300px;overflow:auto;font-size:13px;line-height:1.7;margin-bottom:10px"></div>
+      <div style="display:flex;gap:6px">
+        <input id="aiQuery" placeholder="اسأل عن موزع، فرق، أو رصيد..." onkeydown="if(event.key==='Enter')askAI()">
+        <button class="primary" onclick="askAI()">اسأل</button>
+      </div>
+    </div>
+
+    <div id="aiImportPane" class="hidden">
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+        <div>
+          <label>الموزع</label>
+          <select id="aiDistSelect"></select>
+        </div>
+        <div>
+          <label>المصدر الافتراضي</label>
+          <select id="aiDefaultSource">
+            <option value="auto">اكتشاف تلقائي (قيد=دفتري / سند=مستندي)</option>
+            <option value="ledger">السجلات الدفترية</option>
+            <option value="document">السندات المؤيدة</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-bottom:8px">
+        <label class="btn primary" style="display:inline-block;margin-bottom:8px">
+          📄 رفع ملف كشف حساب (Word / PDF / نص)
+          <input id="aiFileInput" type="file" accept=".pdf,.docx,.txt,.csv,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none" onchange="handleAIFileUpload(event)">
+        </label>
+        <span id="aiFileStatus" class="note" style="margin-right:8px"></span>
+        <label>أو ألصق نص كشف الحساب (من واتساب أو رسالة أو جدول)</label>
+        <textarea id="aiStmtText" rows="5" placeholder="مثال:&#10;كشف حساب: شركة النور للذهب&#10;2026-12-01 وارد 100 جرام عيار 21 اجرة 1500 سند 105 سبيكة&#10;2026-12-03 صادر 50 جم عيار 24 قيد 12/4 عدد 2"></textarea>
+      </div>
+      <div class="actions" style="margin:0 0 10px">
+        <button class="primary" onclick="parseStatementWithAI()">تحليل وترتيب الكشف</button>
+        <button onclick="analyzeWholeFileWithAI()">🤖 قراءة وتحليل كامل الملف بالذكاء</button>
+        <button id="aiCommitBtn" class="hidden" style="background:#287b58;border-color:#3aa376;color:#fff" onclick="commitParsedStatement()">اعتماد وإضافة إلى حساب الموزع</button>
+      </div>
+      <div id="aiParsedPreview"></div>
+    </div>
+  </div>
+</div>
+<div id="warnModal" class="modal-backdrop hidden">
+  <div class="modal-box" style="border-color:#f0c77b">
+    <h3 id="warnModalTitle" style="color:#f0c77b">تنبيه تجاوز / خطأ</h3>
+    <p id="warnModalMsg" class="note" style="font-size:13px;color:var(--ivory);margin:0 0 12px;line-height:1.6"></p>
+    <div class="actions" style="margin-top:10px">
+      <button id="warnModalProceed" class="primary">متابعة على أي حال</button>
+      <button id="warnModalCancel">مراجعة وتعديل</button>
+    </div>
+  </div>
+</div>
+<footer>مكتب جائز العباسي · وحدة المطابقة المحاسبية · المكافئ عيار 21 + أجرة الجرام + طباعة ملونة وعادية</footer>
+
+<script>
+const DB_NAME='GoldProReconciliationDB', DB_VERSION=1;
+let db, lastReport=[], lastWeightLabel='مكافئ 21';
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+function num(v){const n=Number(v);return Number.isFinite(n)?n:0}
+function toEq21(gold,karat){const g=num(gold),k=num(karat);return k>0?g*(k/21):g}
+function itemWeight(item,mode='eq21'){return mode==='eq21'?toEq21(item.gold,item.karat):num(item.gold)}
+function updateRefLabel(prefix){
+  const src=$(prefix+'Source').value;
+  const lbl=$(prefix+'RefLabel'), inp=$(prefix+'Ref');
+  if(!lbl||!inp)return;
+  if(src==='document'){lbl.textContent='رقم السند';inp.placeholder='أدخل رقم السند';}
+  else{lbl.textContent='رقم القيد / الصفحة';inp.placeholder='مثال: قيد 12 / ص 4';}
+}
+function formatRef(x){
+  const parts=[x.ref,x.entryNo?('قيد '+x.entryNo):'',x.pageNo?('ص '+x.pageNo):''].filter(Boolean);
+  return parts.length?parts.join(' · '):'—';
+}
+function updateEqPreview(prefix){$(prefix+'Eq21').value=toEq21($(prefix+'Gold').value,$(prefix+'Karat').value).toFixed(3)}
+function onWeightOrRateChange(prefix){
+  updateEqPreview(prefix);
+  const g=num($(prefix+'Gold').value);
+  const rateRaw=String($(prefix+'WageRate').value??'').trim();
+  if(rateRaw!==''){
+    const r=num(rateRaw);
+    if(r>=0)$(prefix+'Wages').value=Math.round(g*r);
+  }else if(g>0){
+    const w=num($(prefix+'Wages').value);
+    if(w>0)$(prefix+'WageRate').value=Math.round(w/g);
+  }
+}
+function onRateChange(prefix){
+  const g=num($(prefix+'Gold').value);
+  const rateRaw=String($(prefix+'WageRate').value??'').trim();
+  if(rateRaw===''){$(prefix+'Wages').value='0';return;}
+  const r=num(rateRaw);
+  if(r>=0)$(prefix+'Wages').value=Math.round(g*r);
+}
+function onTotalWagesChange(prefix){
+  const g=num($(prefix+'Gold').value);
+  const wRaw=String($(prefix+'Wages').value??'').trim();
+  if(wRaw===''||g<=0){$(prefix+'WageRate').value='';return;}
+  const w=num(wRaw);
+  if(w>=0)$(prefix+'WageRate').value=Math.round(w/g);
+}
+function optInt(v){const s=String(v??'').trim();if(!s)return null;const n=Number(s);return Number.isFinite(n)&&n>=0?Math.round(n):null}
+function fmtOptInt(v){return v===null||v===undefined||v===''?'—':Math.round(num(v)).toLocaleString('en-US')}
+function fmtKarat(k){return k?`<span class="badge karat">عيار ${esc(k)}</span>`:'—'}
+function fmt(v,d=3){return num(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}
+function money(v){return Math.round(num(v)).toLocaleString('en-US')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function refreshDelLockStatus(){
+  const has=!!localStorage.getItem('goldpro_del_pass');
+  if($('delLockStatus'))$('delLockStatus').value=has?'مفعّل (الحذف محمي بكلمة مرور)':'غير مفعّل';
+}
+function setDeletePassword(){
+  const cur=localStorage.getItem('goldpro_del_pass')||'';
+  const oldP=$('delPassOld').value, newP=$('delPassNew').value.trim();
+  if(cur&&oldP!==cur)return toast('كلمة المرور الحالية غير صحيحة');
+  if(!newP)return toast('أدخل كلمة مرور جديدة');
+  localStorage.setItem('goldpro_del_pass',newP);
+  $('delPassOld').value='';$('delPassNew').value='';
+  refreshDelLockStatus();toast('تم تفعيل قفل الحذف بكلمة مرور');
+}
+function removeDeletePassword(){
+  const cur=localStorage.getItem('goldpro_del_pass')||'';
+  if(!cur)return toast('القفل غير مفعّل أصلاً');
+  if($('delPassOld').value!==cur)return toast('أدخل كلمة المرور الحالية لإلغاء القفل');
+  localStorage.removeItem('goldpro_del_pass');
+  $('delPassOld').value='';$('delPassNew').value='';
+  refreshDelLockStatus();toast('تم إلغاء قفل الحذف');
+}
+function confirmDelete(msg){
+  return new Promise(resolve=>{
+    const pass=localStorage.getItem('goldpro_del_pass')||'';
+    const modal=$('delModal'), wrap=$('delModalPassWrap'), inp=$('delModalInput'), err=$('delModalErr');
+    $('delModalMsg').textContent=msg;
+    err.textContent=''; inp.value='';
+    wrap.classList.toggle('hidden',!pass);
+    modal.classList.remove('hidden');
+    if(pass)setTimeout(()=>inp.focus(),50);
+    const cleanup=(ok)=>{
+      modal.classList.add('hidden');
+      $('delModalConfirm').onclick=null; $('delModalCancel').onclick=null; inp.onkeydown=null;
+      resolve(ok);
+    };
+    const tryConfirm=()=>{
+      if(pass&&inp.value!==pass){err.textContent='كلمة مرور الحذف غير صحيحة';inp.focus();return;}
+      cleanup(true);
+    };
+    $('delModalConfirm').onclick=tryConfirm;
+    $('delModalCancel').onclick=()=>cleanup(false);
+    inp.onkeydown=(e)=>{if(e.key==='Enter')tryConfirm();else if(e.key==='Escape')cleanup(false);};
+  });
+}
+function toast(msg,level='info'){
+  const t=$('toast');
+  t.textContent=msg;
+  t.classList.remove('err','warn');
+  if(level==='err')t.classList.add('err');
+  else if(level==='warn')t.classList.add('warn');
+  t.classList.add('show');
+  clearTimeout(t._tm);
+  t._tm=setTimeout(()=>t.classList.remove('show'),level==='info'?2400:3800);
+}
+function confirmWarning(title,msg){
+  return new Promise(resolve=>{
+    const m=$('warnModal');
+    $('warnModalTitle').textContent=title;
+    $('warnModalMsg').textContent=msg;
+    m.classList.remove('hidden');
+    const done=(ok)=>{m.classList.add('hidden');$('warnModalProceed').onclick=null;$('warnModalCancel').onclick=null;resolve(ok);};
+    $('warnModalProceed').onclick=()=>done(true);
+    $('warnModalCancel').onclick=()=>done(false);
+  });
+}
+window.addEventListener('error',(e)=>{toast('خطأ غير متوقع: '+(e.message||'تعذر التنفيذ'),'err');});
+window.addEventListener('unhandledrejection',(e)=>{toast('تنبيه خطأ: '+(e.reason?.message||e.reason||'حدث خطأ في العملية'),'err');});
+function matchKarat(item,filter){if(filter==='all')return true;if(filter==='none')return !item.karat;return String(item.karat||'')===filter}
+
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open(DB_NAME,DB_VERSION);
+    req.onupgradeneeded=()=>{
+      const d=req.result;
+      for(const n of ['distributors','openings','transactions','stocktakes']){
+        if(!d.objectStoreNames.contains(n)){
+          const st=d.createObjectStore(n,{keyPath:'id',autoIncrement:true});
+          st.createIndex('distributorId','distributorId',{unique:false});
+        }
+      }
+    };
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
+let syncEnabled=false;
+function getSyncBase(){return (localStorage.getItem('goldpro_sync_url')||'').replace(/\/+$/,'')}
+function getSyncHeaders(){
+  const h={'Content-Type':'application/json'};
+  const pin=localStorage.getItem('goldpro_sync_pin')||'';
+  if(pin)h['X-GoldPro-Pin']=pin;
+  return h;
+}
+async function apiFetch(path,opts={}){
+  const base=getSyncBase();
+  const res=await fetch(base+path,{...opts,headers:{...getSyncHeaders(),...(opts.headers||{})}});
+  if(res.status===401)throw new Error('رمز الحماية PIN غير صحيح');
+  if(!res.ok)throw new Error('خطأ في السيرفر: '+res.status);
+  return res.json();
+}
+function localAll(store){return new Promise((res,rej)=>{const r=db.transaction(store,'readonly').objectStore(store).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function localAdd(store,obj){return new Promise((res,rej)=>{const r=db.transaction(store,'readwrite').objectStore(store).add(obj);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function localPut(store,obj){return new Promise((res,rej)=>{const r=db.transaction(store,'readwrite').objectStore(store).put(obj);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function localDel(store,id){return new Promise((res,rej)=>{const r=db.transaction(store,'readwrite').objectStore(store).delete(Number(id));r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+
+async function all(store){
+  if(syncEnabled){
+    try{const d=await apiFetch('/api/store/'+store);return d.items||[];}catch(e){console.warn(e);}
+  }
+  return localAll(store);
+}
+async function add(store,obj){
+  if(syncEnabled){
+    const d=await apiFetch('/api/store/'+store,{method:'POST',body:JSON.stringify(obj)});
+    return d.id;
+  }
+  return localAdd(store,obj);
+}
+async function put(store,obj){
+  if(syncEnabled){
+    await apiFetch('/api/store/'+store+'/'+obj.id,{method:'PUT',body:JSON.stringify(obj)});
+    return obj.id;
+  }
+  return localPut(store,obj);
+}
+async function del(store,id){
+  if(syncEnabled){
+    await apiFetch('/api/store/'+store+'/'+id,{method:'DELETE'});
+    return;
+  }
+  return localDel(store,id);
+}
+
+function saveSyncSettings(){
+  localStorage.setItem('goldpro_sync_url',$('syncUrl').value.trim());
+  localStorage.setItem('goldpro_sync_pin',$('syncPin').value.trim());
+  toast('تم حفظ إعدادات السيرفر');
+}
+async function checkServerSync(quiet=true){
+  try{
+    const h=await apiFetch('/api/health');
+    if(h&&h.ok){
+      syncEnabled=true;
+      $('dbStatus').textContent='متصل بالسيرفر المركزي (VPS)';
+      if($('syncStatusText'))$('syncStatusText').value='متصل بالسيرفر المركزي (SQLite)';
+      return true;
+    }
+  }catch(e){
+    syncEnabled=false;
+    $('dbStatus').textContent='قاعدة البيانات المحلية متصلة';
+    if($('syncStatusText'))$('syncStatusText').value='وضع محلي (بدون سيرفر)';
+    if(!quiet)toast(e.message||'تعذر الاتصال بالسيرفر');
+  }
+  return false;
+}
+async function connectAndPull(){
+  saveSyncSettings();
+  const ok=await checkServerSync(false);
+  if(ok){await refreshAll();toast('تمت المزامنة وجلب البيانات من السيرفر');}
+}
+async function pushLocalToServer(){
+  saveSyncSettings();
+  const wasSync=syncEnabled;
+  try{
+    await apiFetch('/api/health');
+    const payload={
+      distributors:await localAll('distributors'),
+      openings:await localAll('openings'),
+      transactions:await localAll('transactions'),
+      stocktakes:await localAll('stocktakes')
+    };
+    await apiFetch('/api/import',{method:'POST',body:JSON.stringify(payload)});
+    syncEnabled=true;
+    refreshDelLockStatus();await checkServerSync(true);
+    await refreshAll();
+    toast('تم رفع البيانات المحلية إلى السيرفر بنجاح');
+  }catch(e){
+    syncEnabled=wasSync;
+    toast(e.message||'تعذر الرفع إلى السيرفر');
+  }
+}
+
+function switchAuthTab(mode){
+  $('loginForm').classList.toggle('hidden',mode!=='login');
+  $('registerForm').classList.toggle('hidden',mode!=='register');
+  $('tabLoginBtn').classList.toggle('active',mode==='login');
+  $('tabRegBtn').classList.toggle('active',mode==='register');
+  $('loginErr').textContent='';$('regErr').textContent='';
+}
+async function hashPass(p){
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function saveRememberedCreds(user,pass){
+  if($('rememberLogin')&&$('rememberLogin').checked){
+    localStorage.setItem('goldpro_saved_login',JSON.stringify({user,pass}));
+  }else{
+    localStorage.removeItem('goldpro_saved_login');
+  }
+}
+function loadRememberedCreds(){
+  try{
+    const s=JSON.parse(localStorage.getItem('goldpro_saved_login')||'null');
+    if(s&&$('loginUser')&&$('loginPass')){
+      $('loginUser').value=s.user||'';
+      $('loginPass').value=s.pass||'';
+      if($('rememberLogin'))$('rememberLogin').checked=true;
+    }
+  }catch{}
+}
+function setCurrentUser(u){
+  if(u){
+    localStorage.setItem('goldpro_current_user',JSON.stringify(u));
+    $('authOverlay').classList.add('hidden');
+    $('userBadge').textContent=(u.statementName||('المستخدم: '+u.name))+(u.username?' ['+u.username+']':'');
+    $('logoutBtn').classList.remove('hidden');
+  }else{
+    localStorage.removeItem('goldpro_current_user');
+    $('authOverlay').classList.remove('hidden');
+    $('userBadge').textContent='';
+    $('logoutBtn').classList.add('hidden');
+  }
+}
+function logoutUser(){
+  setCurrentUser(null);
+  loadRememberedCreds();
+  switchAuthTab('login');
+  toast('تم تسجيل الخروج');
+}
+function updateAutoRegFields(){
+  const name=$('regName').value.trim();
+  const phone=$('regPhone').value.replace(/[^\d]/g,'');
+  const loc=[$('regCountry').value.trim(),$('regCity').value.trim(),$('regArea').value.trim()].filter(Boolean).join(' - ');
+  const act=$('regActivity').value.trim();
+  const email=$('regEmail').value.trim();
+  const emailBase=email.includes('@')?email.split('@')[0].replace(/[^a-zA-Z0-9_]/g,''):'';
+  const asciiName=name.replace(/[^a-zA-Z0-9]/g,'').toLowerCase();
+  const prefix=(emailBase||asciiName||'user').slice(0,10);
+  const tail=phone.slice(-4)||'01';
+  $('regUsername').value=(name||email||phone)?`${prefix}_${tail}`:'';
+  if(name){
+    let stmt=`بيان حساب: ${name}`;
+    if(act)stmt+=` — ${act}`;
+    if(loc)stmt+=` (${loc})`;
+    $('regStatementName').value=stmt;
+  }else{
+    $('regStatementName').value='';
+  }
+}
+
+async function doRegister(){
+  updateAutoRegFields();
+  const name=$('regName').value.trim(), age=$('regAge').value.trim(), phone=$('regPhone').value.trim(),
+        country=$('regCountry').value.trim(), city=$('regCity').value.trim(), area=$('regArea').value.trim(),
+        location=[country,city,area].filter(Boolean).join(' - '),
+        activity=$('regActivity').value.trim(), email=$('regEmail').value.trim(),
+        username=$('regUsername').value.trim(), statementName=$('regStatementName').value.trim(),
+        password=$('regPassword').value, confirmPw=$('regPasswordConfirm').value;
+  $('regErr').textContent='';
+  if(!name||!age||!phone||!country||!city||!area||!activity||!email||!password||!confirmPw){
+    $('regErr').textContent='يرجى تعبئة جميع الحقول المطلوبة (بما فيها الدولة والمدينة والمنطقة)';return;
+  }
+  if(password!==confirmPw){
+    $('regErr').textContent='كلمة المرور وتأكيد كلمة المرور غير متطابقتين';return;
+  }
+  try{
+    if(syncEnabled){
+      const res=await apiFetch('/api/register',{method:'POST',body:JSON.stringify({name,age,phone,country,city,area,location,activity,email,username,statementName,password})});
+      const passHash=await hashPass(password);
+      const users=JSON.parse(localStorage.getItem('goldpro_users')||'[]').filter(u=>u.username.toLowerCase()!==username.toLowerCase());
+      users.push({id:res.user.id,name,age,phone,country,city,area,location,activity,email,username,statementName,passHash});
+      localStorage.setItem('goldpro_users',JSON.stringify(users));
+      saveRememberedCreds(username,password);
+      setCurrentUser(res.user);
+      toast('تم إنشاء حسابك باسم المستخدم: '+res.user.username);
+      return;
+    }
+    const users=JSON.parse(localStorage.getItem('goldpro_users')||'[]');
+    if(users.some(u=>u.username.toLowerCase()===username.toLowerCase()||u.email.toLowerCase()===email.toLowerCase())){
+      $('regErr').textContent='اسم المستخدم أو البريد الإلكتروني مسجل مسبقاً';return;
+    }
+    const passHash=await hashPass(password);
+    const user={id:Date.now(),name,age,phone,country,city,area,location,activity,email,username,statementName,passHash};
+    users.push(user);
+    localStorage.setItem('goldpro_users',JSON.stringify(users));
+    saveRememberedCreds(username,password);
+    setCurrentUser({id:user.id,name:user.name,username:user.username,email:user.email,statementName:user.statementName,activity:user.activity});
+    toast('تم الاشتراك باسم المستخدم: '+username);
+  }catch(e){$('regErr').textContent=e.message||'تعذر إنشاء الحساب';}
+}
+async function doLogin(){
+  const login=$('loginUser').value.trim(), password=$('loginPass').value;
+  $('loginErr').textContent='';
+  if(!login||!password){$('loginErr').textContent='أدخل اسم المستخدم/البريد وكلمة المرور';return;}
+  try{
+    if(syncEnabled){
+      const res=await apiFetch('/api/login',{method:'POST',body:JSON.stringify({login,password})});
+      const passHash=await hashPass(password);
+      const users=JSON.parse(localStorage.getItem('goldpro_users')||'[]').filter(u=>u.username.toLowerCase()!==res.user.username.toLowerCase());
+      users.push({...res.user,passHash});
+      localStorage.setItem('goldpro_users',JSON.stringify(users));
+      saveRememberedCreds(login,password);
+      setCurrentUser(res.user);
+      toast('مرحباً '+res.user.name);
+      return;
+    }
+    const users=JSON.parse(localStorage.getItem('goldpro_users')||'[]');
+    const passHash=await hashPass(password);
+    const found=users.find(u=>(u.username.toLowerCase()===login.toLowerCase()||u.email.toLowerCase()===login.toLowerCase())&&u.passHash===passHash);
+    if(!found){$('loginErr').textContent='بيانات الدخول غير صحيحة';return;}
+    saveRememberedCreds(login,password);
+    setCurrentUser({id:found.id,name:found.name,username:found.username,email:found.email});
+    toast('مرحباً '+found.name);
+  }catch(e){$('loginErr').textContent=e.message||'تعذر تسجيل الدخول';}
+}
+
+let parsedStmtItems=[], parsedDistName='';
+
+function toAsciiDigits(s){
+  return String(s??'').replace(/[٠-٩]/g,d=>'0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]).replace(/[۰-۹]/g,d=>'0123456789'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)]);
+}
+
+async function showAISection(sec){
+  $('aiAnalysisPane').classList.toggle('hidden',sec!=='analysis');
+  $('aiImportPane').classList.toggle('hidden',sec!=='import');
+  if(sec==='import'){
+    const ds=await all('distributors');
+    $('aiDistSelect').innerHTML='<option value="auto">اكتشاف / إنشاء تلقائي من الكشف</option>'+ds.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('');
+  }
+}
+
+async function openAIModal(){
+  $('aiModal').classList.remove('hidden');
+  await showAISection('analysis');
+  runAIAnalysis('diffs');
+}
+
+async function extractDocxText(arrayBuffer){
+  const view=new DataView(arrayBuffer), bytes=new Uint8Array(arrayBuffer);
+  let i=0;
+  while(i<bytes.length-30){
+    if(view.getUint32(i,true)===0x04034b50){
+      const comp=view.getUint16(i+8,true);
+      const compSize=view.getUint32(i+18,true);
+      const nameLen=view.getUint16(i+26,true);
+      const extraLen=view.getUint16(i+28,true);
+      const name=new TextDecoder().decode(bytes.slice(i+30,i+30+nameLen));
+      const dataStart=i+30+nameLen+extraLen;
+      const slice=bytes.slice(dataStart,dataStart+compSize);
+      if(name==='word/document.xml'){
+        let xmlBytes=slice;
+        if(comp===8&&typeof DecompressionStream!=='undefined'){
+          const ds=new DecompressionStream('deflate-raw');
+          const w=ds.writable.getWriter(); w.write(slice); w.close();
+          xmlBytes=new Uint8Array(await new Response(ds.readable).arrayBuffer());
+        }
+        const xml=new TextDecoder('utf-8').decode(xmlBytes);
+        const doc=new DOMParser().parseFromString(xml,'application/xml');
+        const out=[];
+        const body=doc.querySelector('body')||doc.documentElement;
+        for(const node of body.children){
+          const tag=node.localName||node.nodeName;
+          if(tag==='tbl'){
+            node.querySelectorAll('tr').forEach(tr=>{
+              const cells=[...tr.querySelectorAll('tc')].map(tc=>tc.textContent.trim()).filter(Boolean);
+              if(cells.length)out.push(cells.join(' '));
+            });
+          }else{
+            const txt=node.textContent.trim();
+            if(txt)out.push(txt);
+          }
+        }
+        return out.join('\n');
+      }
+      i=dataStart+compSize;
+    }else{i++;}
+  }
+  throw new Error('تعذر قراءة محتوى ملف Word (.docx)');
+}
+
+async function extractPdfText(arrayBuffer){
+  if(navigator.onLine){
+    try{
+      const pdfjs=await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs');
+      pdfjs.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs';
+      const pdf=await pdfjs.getDocument({data:arrayBuffer}).promise;
+      const pages=[];
+      for(let p=1;p<=pdf.numPages;p++){
+        const page=await pdf.getPage(p);
+        const tc=await page.getTextContent();
+        let line='', lastY=null;
+        for(const it of tc.items){
+          const y=Math.round(it.transform[5]);
+          if(lastY!==null&&Math.abs(y-lastY)>4){pages.push(line.trim());line='';}
+          line+=(it.str||'')+' ';
+          lastY=y;
+        }
+        if(line.trim())pages.push(line.trim());
+      }
+      const txt=pages.join('\n').trim();
+      if(txt)return txt;
+    }catch(e){console.warn('pdf.js fallback:',e);}
+  }
+  const raw=new TextDecoder('latin1').decode(new Uint8Array(arrayBuffer));
+  const matches=[...raw.matchAll(/\(([^()]{2,})\)\s*Tj/g)].map(m=>m[1]);
+  if(matches.length)return matches.join('\n');
+  throw new Error('تعذر استخراج النص من PDF (تأكد أن الملف نصي وليس صورة ممسوحة، أو اتصل بالإنترنت لقراءة PDF)');
+}
+
+async function analyzeWholeFileWithAI(){
+  const txt=$('aiStmtText').value.trim();
+  if(!txt)return toast('ارفع ملفاً أو ألصق النص أولاً','warn');
+  const provider=localStorage.getItem('goldpro_ai_provider')||'local';
+  const apiKey=localStorage.getItem('goldpro_ai_key')||'';
+  if(provider!=='local'&&apiKey&&navigator.onLine){
+    $('aiParsedPreview').innerHTML='<div class="note">جاري قراءة وتحليل كامل الملف عبر الذكاء الاصطناعي...</div>';
+    try{
+      const prompt=`اقرأ كامل محتوى كشف الحساب التالي لمكتب جائز العباسي، ولخص اسم الموزع، وإجمالي الوارد، وإجمالي الصادر، والرصيد الصافي، وأي ملاحظات أو أخطاء:\n\n${txt}`;
+      const ans=await callCloudAI(prompt);
+      if(ans){
+        $('aiParsedPreview').innerHTML=`<div style="background:#1a201c;border:1px solid var(--gold);border-radius:8px;padding:10px;font-size:13px;line-height:1.7">${esc(ans).replace(/\n/g,'<br>')}</div>`;
+        return;
+      }
+    }catch(e){toast(e.message+' — تم التحويل للتحليل المحلي','warn');}
+  }
+  parseStatementWithAI();
+}
+
+async function handleAIFileUpload(e){
+  const f=e.target.files[0]; if(!f)return;
+  const status=$('aiFileStatus');
+  status.textContent='جاري قراءة الملف...';
+  try{
+    const ext=(f.name.split('.').pop()||'').toLowerCase();
+    let text='';
+    if(ext==='docx'){text=await extractDocxText(await f.arrayBuffer());}
+    else if(ext==='pdf'){text=await extractPdfText(await f.arrayBuffer());}
+    else{text=await f.text();}
+    if(!text.trim())throw new Error('الملف فارغ أو لا يحتوي على نص قابل للقراءة');
+    $('aiStmtText').value=text.trim();
+    status.textContent='تمت قراءة: '+f.name;
+    parseStatementWithAI();
+  }catch(err){
+    status.textContent='';
+    toast(err.message||'تعذر قراءة الملف','err');
+  }
+  e.target.value='';
+}
+
+function parseStatementWithAI(){
+  const raw=toAsciiDigits($('aiStmtText').value).trim();
+  if(!raw)return toast('ألصق نص كشف الحساب أولاً','warn');
+  const lines=raw.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const defSrc=$('aiDefaultSource').value;
+  parsedStmtItems=[]; parsedDistName='';
+
+  for(const line of lines){
+    const nameMatch=line.match(/(?:كشف\s*حساب|الموزع|الحساب|العميل|الأخ|الاخ)\s*[:\-]?\s*([^\d\n]{3,40})/i);
+    if(nameMatch&&!/(?:وارد|صادر|جرام|جم|عيار)/.test(nameMatch[1])){
+      parsedDistName=nameMatch[1].trim();
+      if(!/\d/.test(line.replace(nameMatch[0],'')))continue;
+    }
+
+    // Extract date
+    let date=today();
+    const dm1=line.match(/(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/);
+    const dm2=line.match(/(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);
+    if(dm1){date=`${dm1[1]}-${dm1[2].padStart(2,'0')}-${dm1[3].padStart(2,'0')}`;}
+    else if(dm2){date=`${dm2[3]}-${dm2[2].padStart(2,'0')}-${dm2[1].padStart(2,'0')}`;}
+
+    // Strip date from working line for number extraction
+    let work=line.replace(/\d{4}[\/-]\d{1,2}[\/-]\d{1,2}|\d{1,2}[\/-]\d{1,2}[\/-]\d{4}/g,' ');
+
+    // Type: in vs out
+    const isOut=/(?:صادر|عليه|صرف|تسليم|سحب|خصم|مبيعات|خرج)/.test(work);
+    const isIn=/(?:وارد|له|استلام|توريد|إيداع|ايداع|دفعة|دخل)/.test(work);
+    const type=isOut&&!isIn?'out':'in';
+
+    // Source
+    let source=defSrc;
+    if(source==='auto'){
+      source=/(?:سند|إيصال|ايصال|مستند)/.test(work)?'document':'ledger';
+    }
+
+    // Karat
+    let karat='21';
+    const km=work.match(/(?:عيار|k)\s*[:\-]?\s*(24|22|21|18)|(24|22|21|18)\s*(?:k|عيار)/i);
+    if(km){karat=km[1]||km[2]; work=work.replace(km[0],' ');}
+
+    // Qty
+    let qty=null;
+    const qm=work.match(/(?:العدد|عدد)\s*[:\-]?\s*(\d+)|(\d+)\s*(?:قطعة|قطع|حبة|حبات)/);
+    if(qm){qty=Number(qm[1]||qm[2]); work=work.replace(qm[0],' ');}
+
+    // Ref (سند / قيد / صفحة)
+    let ref='';
+    const rm=work.match(/(?:سند|قيد|مرجع|رقم)\s*[:\-#]?\s*([0-9]+(?:\s*\/\s*(?:ص|صفحة)?\s*[0-9]+)?)/);
+    if(rm){ref=(/(?:سند)/.test(rm[0])?'سند ':'قيد ')+rm[1].replace(/\s+/g,''); work=work.replace(rm[0],' ');}
+
+    // Wage rate & Total wages
+    let wageRate=null, wages=null;
+    const wrm=work.match(/(?:أجرة|اجرة|سعر\s*الجرام|الأجرة|الاجرة)\s*[:\-]?\s*([\d,.]+)/);
+    if(wrm){wageRate=Math.round(Number(wrm[1].replace(/,/g,''))); work=work.replace(wrm[0],' ');}
+    const wtm=work.match(/(?:إجمالي\s*الأجور|اجمالي\s*الاجور|إجمالي|اجمالي)\s*[:\-]?\s*([\d,.]+)|([\d,.]+)\s*(?:ريال|ر\.ي)/);
+    if(wtm){wages=Math.round(Number((wtm[1]||wtm[2]).replace(/,/g,''))); work=work.replace(wtm[0],' ');}
+
+    // Weight in grams
+    let gold=0;
+    const gm=work.match(/([\d]+(?:\.[\d]+)?)\s*(?:جرام|غرام|جم|g\b)|(?:الوزن|وزن|الكمية|كمية)\s*[:\-]?\s*([\d]+(?:\.[\d]+)?)/i);
+    if(gm){gold=Number(gm[1]||gm[2]); work=work.replace(gm[0],' ');}
+    else{
+      const anyNum=work.match(/\b(\d+(?:\.\d+)?)\b/);
+      if(anyNum){gold=Number(anyNum[1]); work=work.replace(anyNum[0],' ');}
+    }
+
+    if(gold<=0&&(wages===null||wages<=0))continue;
+    if(wages===null){wages=wageRate!==null?Math.round(gold*wageRate):0;}
+
+    const note=work.replace(/(?:وارد|صادر|له|عليه|استلام|صرف|تسليم|سند|قيد)/g,' ').replace(/\s+/g,' ').trim();
+    parsedStmtItems.push({date,source,type,karat,qty,gold,wageRate,wages,ref,note});
+  }
+
+  // Sort chronologically by date
+  parsedStmtItems.sort((a,b)=>a.date.localeCompare(b.date));
+
+  if(!parsedStmtItems.length){
+    $('aiParsedPreview').innerHTML='<div class="bad">لم يتم التعرف على حركات صالحة في النص. تأكد من وجود أوزان أو مبالغ واضحة في كل سطر.</div>';
+    $('aiCommitBtn').classList.add('hidden');
+    return;
+  }
+
+  const distSel=$('aiDistSelect').value;
+  const distTitle=distSel==='auto'?(parsedDistName||'موزع جديد من الكشف'):$('aiDistSelect').selectedOptions[0].textContent;
+  $('aiParsedPreview').innerHTML=`
+    <div class="note" style="margin-bottom:6px">الموزع المستهدف: <strong style="color:var(--gold2)">${esc(distTitle)}</strong> · عدد الحركات المرتبة: <strong>${parsedStmtItems.length}</strong></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>التاريخ</th><th>المصدر</th><th>النوع</th><th>العيار</th><th>الكمية</th><th>مكافئ 21</th><th>أجرة/جم</th><th>إجمالي الأجور</th><th>القيد/السند</th><th>البيان</th></tr></thead>
+      <tbody>${parsedStmtItems.map(x=>`<tr>
+        <td>${esc(x.date)}</td><td>${sourceName(x.source)}</td>
+        <td><span class="badge ${x.type==='in'?'type-in':'type-out'}">${typeName(x.type)}</span></td>
+        <td>${fmtKarat(x.karat)}</td><td class="num">${fmt(x.gold)}</td><td class="num"><strong>${fmt(toEq21(x.gold,x.karat))}</strong></td>
+        <td class="num">${fmtOptInt(x.wageRate)}</td><td class="num">${money(x.wages)}</td><td>${esc(x.ref||'—')}</td><td>${esc(x.note||'—')}</td>
+      </tr>`).join('')}</tbody>
+    </table></div>`;
+  $('aiCommitBtn').classList.remove('hidden');
+}
+
+async function commitParsedStatement(){
+  if(!parsedStmtItems.length)return;
+  let did=num($('aiDistSelect').value);
+  if(!did){
+    const ds=await all('distributors');
+    const targetName=parsedDistName||'موزع جديد';
+    const found=ds.find(d=>d.name.trim()===targetName);
+    did=found?found.id:await add('distributors',{name:targetName,code:'',phone:'',note:'أُضيف عبر استيراد الذكاء الاصطناعي',createdAt:new Date().toISOString()});
+  }
+  for(const x of parsedStmtItems){
+    await add('transactions',{distributorId:did,...x});
+  }
+  const count=parsedStmtItems.length;
+  parsedStmtItems=[];
+  $('aiStmtText').value='';
+  $('aiParsedPreview').innerHTML='';
+  $('aiCommitBtn').classList.add('hidden');
+  closeAIModal();
+  await refreshAll();
+  toast(`تم ترتيب وإضافة ${count} حركة إلى حساب الموزع بنجاح`);
+}
+
+async function fetchLiveGoldPrice(){
+  if(!navigator.onLine)return toast('لا يوجد اتصال بالإنترنت حالياً','warn');
+  $('aiOutput').innerHTML='جاري جلب سعر الذهب العالمي من الإنترنت...';
+  try{
+    const res=await fetch('https://api.gold-api.com/price/XAU');
+    if(!res.ok)throw new Error('تعذر جلب السعر');
+    const data=await res.json();
+    const oz=Number(data.price);
+    if(!oz)throw new Error('بيانات السعر غير متوفرة');
+    const g24=oz/31.1034768, g22=g24*(22/24), g21=g24*(21/24), g18=g24*(18/24);
+    $('aiOutput').innerHTML=`<strong>🌍 سعر الذهب العالمي الفوري (بالدولار):</strong><br>
+      • الأونصة (XAU): <strong>$${oz.toFixed(2)}</strong><br>
+      • جرام عيار 24: <strong>$${g24.toFixed(2)}</strong><br>
+      • جرام عيار 22: <strong>$${g22.toFixed(2)}</strong><br>
+      • جرام عيار 21: <strong>$${g21.toFixed(2)}</strong><br>
+      • جرام عيار 18: <strong>$${g18.toFixed(2)}</strong><br>
+      <small class="note">المصدر: gold-api.com (الأسعار استرشادية لحظية بالإنترنت)</small>`;
+  }catch(e){
+    $('aiOutput').innerHTML='<span class="bad">تعذر الاتصال بخدمة أسعار الذهب: </span>'+esc(e.message);
+  }
+}
+function closeAIModal(){
+  $('aiModal').classList.add('hidden');
+}
+async function runAIAnalysis(mode='diffs'){
+  const [ds,ts,os,ss]=await Promise.all([all('distributors'),all('transactions'),all('openings'),all('stocktakes')]);
+  const out=$('aiOutput');
+  if(!ds.length){
+    out.innerHTML='<span class="warn">لا يوجد موزعون مسجلون بعد.</span> ابدأ بإضافة الموزعين ثم الأرصدة الافتتاحية والحركات ليقوم المساعد الذكي بتحليلها.';
+    return;
+  }
+  const lines=[];
+  if(mode==='diffs'){
+    lines.push('<strong>🔍 التحليل الذكي للفروقات والأسباب المحتملة:</strong>');
+    let anyDiff=false;
+    for(const d of ds){
+      const l=await calcFor(d.id,'ledger',null,null,'all','eq21');
+      const v=await calcFor(d.id,'document',null,null,'all','eq21');
+      const dg=v.closing.gold-l.closing.gold, dw=v.closing.wages-l.closing.wages;
+      if(Math.abs(dg)>0.001||Math.abs(dw)>=1){
+        anyDiff=true;
+        lines.push(`<div style="margin-top:6px;padding:6px 8px;border-right:3px solid #e06c64;background:#ffffff06">
+          <strong>${esc(d.name)}</strong>: فرق ذهب <span class="bad">${fmt(dg)} جم</span> | فرق أجور <span class="bad">${money(dw)} ريال</span>`);
+        const lTx=ts.filter(x=>x.distributorId===d.id&&x.source==='ledger');
+        const vTx=ts.filter(x=>x.distributorId===d.id&&x.source==='document');
+        const unmatchedL=lTx.filter(lx=>!vTx.some(vx=>vx.type===lx.type&&Math.abs(toEq21(vx.gold,vx.karat)-toEq21(lx.gold,lx.karat))<=0.01));
+        const unmatchedV=vTx.filter(vx=>!lTx.some(lx=>lx.type===vx.type&&Math.abs(toEq21(lx.gold,lx.karat)-toEq21(vx.gold,vx.karat))<=0.01));
+        if(unmatchedL.length)lines.push(`<br><small>• قيود دفترية لم يُعثر على سند مطابق لها: ${unmatchedL.slice(0,3).map(x=>`${typeName(x.type)} ${fmt(toEq21(x.gold,x.karat))} جم (${esc(formatRef(x))})`).join('، ')}</small>`);
+        if(unmatchedV.length)lines.push(`<br><small>• سندات مؤيدة غير مقيدة دفترياً: ${unmatchedV.slice(0,3).map(x=>`${typeName(x.type)} ${fmt(toEq21(x.gold,x.karat))} جم (${esc(formatRef(x))})`).join('، ')}</small>`);
+        lines.push('</div>');
+      }
+    }
+    if(!anyDiff)lines.push('<div class="good" style="margin-top:6px">✓ جميع الموزعين متطابقون تماماً بين السجلات الدفترية والسندات المؤيدة.</div>');
+  }else if(mode==='violations'){
+    lines.push('<strong>⚠️ فحص التجاوزات والأخطاء المحاسبية:</strong>');
+    const issues=[];
+    for(const d of ds){
+      const l=await calcFor(d.id,'ledger',null,null,'all','eq21');
+      const v=await calcFor(d.id,'document',null,null,'all','eq21');
+      if(l.closing.gold<-0.001||v.closing.gold<-0.001)issues.push(`• رصيد ذهب سالب (تجاوز صادر) لدى <strong>${esc(d.name)}</strong>.`);
+      if(l.closing.wages<-1||v.closing.wages<-1)issues.push(`• رصيد أجور سالب لدى <strong>${esc(d.name)}</strong>.`);
+      if(!os.some(o=>o.distributorId===d.id))issues.push(`• <strong>${esc(d.name)}</strong> بدون رصيد افتتاحي.`);
+    }
+    const seen=new Set();
+    for(const x of ts){
+      const r=(x.ref||'').trim();
+      if(!r)continue;
+      const k=`${x.distributorId}|${x.source}|${r}`;
+      if(seen.has(k))issues.push(`• رقم القيد/السند <strong>${esc(r)}</strong> مكرر في ${sourceName(x.source)}.`);
+      seen.add(k);
+    }
+    lines.push(issues.length?('<div style="margin-top:6px">'+issues.join('<br>')+'</div>'):'<div class="good" style="margin-top:6px">✓ لا توجد تجاوزات أو تكرارات في السجلات الحالية.</div>');
+  }else{
+    let totG=0,totW=0,matched=0;
+    for(const d of ds){
+      const l=await calcFor(d.id,'ledger',null,null,'all','eq21');
+      const v=await calcFor(d.id,'document',null,null,'all','eq21');
+      totG+=l.closing.gold; totW+=l.closing.wages;
+      if(Math.abs(v.closing.gold-l.closing.gold)<=0.001&&Math.abs(v.closing.wages-l.closing.wages)<1)matched++;
+    }
+    const pct=ds.length?Math.round((matched/ds.length)*100):0;
+    lines.push('<strong>📊 الملخص التنفيذي للمكتب:</strong>');
+    lines.push(`<div style="margin-top:6px">• إجمالي الموزعين: <strong>${ds.length}</strong> (نسبة التطابق: <strong>${pct}%</strong>)<br>• صافي الرصيد الدفتري: <strong>${fmt(totG)} جم</strong> (مكافئ 21) | <strong>${money(totW)} ريال</strong><br>• عدد الحركات المسجلة: <strong>${ts.length}</strong> | محاضر الجرد: <strong>${ss.length}</strong></div>`);
+  }
+  out.innerHTML=lines.join('');
+}
+function toggleAISettings(){
+  $('aiSettingsBox').classList.toggle('hidden');
+  $('aiProvider').value=localStorage.getItem('goldpro_ai_provider')||'local';
+  $('aiApiKey').value=localStorage.getItem('goldpro_ai_key')||'';
+  updateAIStatusText();
+}
+function updateAIStatusText(){
+  const p=localStorage.getItem('goldpro_ai_provider')||'local';
+  const k=localStorage.getItem('goldpro_ai_key')||'';
+  const names={local:'المحلي المدمج',gemini:'Google Gemini',openai:'ChatGPT',claude:'Claude'};
+  if($('aiProviderStatus'))$('aiProviderStatus').textContent=p==='local'?'يعمل بالمحرك المحلي بدون مفتاح':(k?`مربوط بـ ${names[p]}`:`اختر ${names[p]} وأدخل المفتاح`);
+}
+function saveAISettings(){
+  const p=$('aiProvider').value, k=$('aiApiKey').value.trim();
+  if(p!=='local'&&!k)return toast('أدخل مفتاح API للمحرك المختار أو اختر المحرك المحلي','warn');
+  localStorage.setItem('goldpro_ai_provider',p);
+  localStorage.setItem('goldpro_ai_key',k);
+  updateAIStatusText();
+  toast('تم حفظ إعدادات الذكاء الاصطناعي');
+  $('aiSettingsBox').classList.add('hidden');
+}
+
+async function callCloudAI(promptText){
+  const provider=localStorage.getItem('goldpro_ai_provider')||'local';
+  const apiKey=localStorage.getItem('goldpro_ai_key')||'';
+  if(provider==='local'||!apiKey)return null;
+
+  if(syncEnabled){
+    try{
+      const r=await apiFetch('/api/ai',{method:'POST',body:JSON.stringify({provider,apiKey,prompt:promptText})});
+      if(r&&r.text)return r.text;
+    }catch(e){console.warn('VPS AI proxy fallback:',e);}
+  }
+
+  if(provider==='gemini'){
+    const url=`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:promptText}]}]})});
+    if(!res.ok)throw new Error('خطأ Gemini: '+res.status);
+    const data=await res.json();
+    return data?.candidates?.[0]?.content?.parts?.[0]?.text||'';
+  }
+  if(provider==='openai'){
+    const res=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey},body:JSON.stringify({model:'gpt-4o-mini',messages:[{role:'user',content:promptText}]})});
+    if(!res.ok)throw new Error('خطأ ChatGPT: '+res.status);
+    const data=await res.json();
+    return data?.choices?.[0]?.message?.content||'';
+  }
+  if(provider==='claude'){
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-3-5-sonnet-latest',max_tokens:1024,messages:[{role:'user',content:promptText}]})});
+    if(!res.ok)throw new Error('خطأ Claude: '+res.status);
+    const data=await res.json();
+    return data?.content?.[0]?.text||'';
+  }
+  return null;
+}
+
+async function askAI(){
+  const q=$('aiQuery').value.trim();
+  if(!q)return;
+  const provider=localStorage.getItem('goldpro_ai_provider')||'local';
+  const apiKey=localStorage.getItem('goldpro_ai_key')||'';
+  const ds=await all('distributors');
+
+  if(provider!=='local'&&apiKey&&navigator.onLine){
+    $('aiOutput').innerHTML='جاري التحليل عبر الذكاء الاصطناعي...';
+    try{
+      const snap=[];
+      for(const d of ds){
+        const l=await calcFor(d.id,'ledger',null,null,'all','eq21');
+        const v=await calcFor(d.id,'document',null,null,'all','eq21');
+        snap.push(`${d.name}: دفتري ${fmt(l.closing.gold)} جم (${money(l.closing.wages)} ريال) | مستندي ${fmt(v.closing.gold)} جم (${money(v.closing.wages)} ريال)`);
+      }
+      const fullPrompt=`أنت المساعد المحاسبي الذكي لـ «مكتب جائز العباسي» لتجارة ومطابقة الذهب.
+بيانات الموزعين الحالية (بالمكافئ عيار 21):
+${snap.join('\n')||'لا يوجد موزعون'}
+
+سؤال المستخدم: ${q}
+أجب باختصار ودقة بالعربية.`;
+      const ans=await callCloudAI(fullPrompt);
+      if(ans){
+        $('aiOutput').innerHTML=esc(ans).replace(/\n/g,'<br>');
+        $('aiQuery').value='';
+        return;
+      }
+    }catch(err){
+      toast(err.message+' — تم التحويل للمحرك المحلي','warn');
+    }
+  }
+
+  const found=ds.find(d=>q.includes(d.name)||d.name.includes(q));
+  if(found){
+    const l=await calcFor(found.id,'ledger',null,null,'all','eq21');
+    const v=await calcFor(found.id,'document',null,null,'all','eq21');
+    const dg=v.closing.gold-l.closing.gold, dw=v.closing.wages-l.closing.wages;
+    $('aiOutput').innerHTML=`<strong>📌 نتيجة البحث عن «${esc(found.name)}»:</strong><br>
+      • الرصيد الدفتري: <strong>${fmt(l.closing.gold)} جم</strong> (مكافئ 21) | <strong>${money(l.closing.wages)} ريال</strong><br>
+      • الرصيد المستندي: <strong>${fmt(v.closing.gold)} جم</strong> (مكافئ 21) | <strong>${money(v.closing.wages)} ريال</strong><br>
+      • الفرق: <span class="${diffClass(dg)}">${fmt(dg)} جم</span> | <span class="${diffClass(dw,0.5)}">${money(dw)} ريال</span>`;
+    $('aiQuery').value='';
+    return;
+  }
+  if(q.includes('فرق')||q.includes('تطابق'))return runAIAnalysis('diffs');
+  if(q.includes('تجاوز')||q.includes('خطأ')||q.includes('مكرر'))return runAIAnalysis('violations');
+  return runAIAnalysis('summary');
+}
+
+async function init(){
+  db=await openDB();
+  if($('syncUrl'))$('syncUrl').value=localStorage.getItem('goldpro_sync_url')||'';
+  if($('syncPin'))$('syncPin').value=localStorage.getItem('goldpro_sync_pin')||'';
+  await checkServerSync(true);
+  ['oDate','tDate','sDate'].forEach(x=>$(x).value=today());
+  ['o','t','s'].forEach(p=>updateEqPreview(p));['o','t'].forEach(p=>updateRefLabel(p));
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+  window.addEventListener('afterprint',()=>{document.body.classList.remove('print-color','print-bw')});
+  if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});}
+  loadRememberedCreds();
+  const savedUser=localStorage.getItem('goldpro_current_user');
+  if(savedUser){try{setCurrentUser(JSON.parse(savedUser));}catch{setCurrentUser(null);}}
+  else{setCurrentUser(null);}
+  await refreshAll();
+}
+
+function showTab(id){
+  document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));
+  $(id).classList.remove('hidden');
+  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
+  if(id==='reconciliation')renderReport();
+}
+
+async function refreshAll(){
+  await fillSelects();
+  await renderDistributors();
+  await renderOpenings();
+  await renderOpeningSummary();
+  await renderTransactions();
+  await renderDocuments();
+  await renderStocktakes();
+  await renderDashboard();
+}
+
+async function fillSelects(){
+  const ds=await all('distributors');
+  const opts=ds.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('');
+  ['oDistributor','tDistributor','sDistributor'].forEach(id=>$(id).innerHTML=opts||'<option value="">أضف موزعاً أولاً</option>');
+  const allOpt='<option value="all">جميع الموزعين</option>'+opts;
+  ['rDistributor','tfDist','dfDist'].forEach(id=>{const cur=$(id).value;$(id).innerHTML=allOpt;if(cur)$(id).value=cur;});
+}
+
+// Distributors
+function resetDistributorForm(){
+  $('dEditId').value='';$('dFormTitle').textContent='إضافة موزع';$('dCancelBtn').classList.add('hidden');
+  ['dName','dCode','dPhone','dNote'].forEach(x=>$(x).value='');
+}
+async function saveDistributor(){
+  const name=$('dName').value.trim();if(!name)return toast('أدخل اسم الموزع أولاً');
+  const id=$('dEditId').value;
+  const obj={name,code:$('dCode').value.trim(),phone:$('dPhone').value.trim(),note:$('dNote').value.trim()};
+  if(id){obj.id=Number(id);await put('distributors',obj);toast('تم تحديث بيانات الموزع');}
+  else{obj.createdAt=new Date().toISOString();await add('distributors',obj);toast('تمت إضافة الموزع');}
+  resetDistributorForm();await refreshAll();
+}
+async function editDistributor(id){
+  const d=(await all('distributors')).find(x=>x.id===id);if(!d)return;
+  $('dEditId').value=d.id;$('dName').value=d.name||'';$('dCode').value=d.code||'';$('dPhone').value=d.phone||'';$('dNote').value=d.note||'';
+  $('dFormTitle').textContent='تعديل موزع';$('dCancelBtn').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});
+}
+async function renderDistributors(){
+  const ds=await all('distributors');
+  $('distributorRows').innerHTML=ds.map(d=>`<tr>
+    <td>${esc(d.code)}</td><td>${esc(d.name)}</td><td>${esc(d.phone||'—')}</td><td>${esc(d.note)}</td>
+    <td><button class="sm" onclick="editDistributor(${d.id})">تعديل</button> <button class="sm danger" onclick="deleteDistributor(${d.id})">حذف</button></td>
+  </tr>`).join('')||'<tr><td colspan="5" class="empty">لا يوجد موزعون</td></tr>';
+}
+async function deleteDistributor(id){
+  if(!(await confirmDelete('سيتم حذف الموزع وسجلاته المرتبطة. هل تريد المتابعة؟')))return;
+  for(const s of ['openings','transactions','stocktakes'])for(const x of await all(s))if(x.distributorId===id)await del(s,x.id);
+  await del('distributors',id);toast('تم حذف الموزع');await refreshAll();
+}
+
+// Openings
+function resetOpeningForm(){
+  $('oEditId').value='';$('oFormTitle').textContent='تسجيل الرصيد الافتتاحي';$('oCancelBtn').classList.add('hidden');$('oSaveBothBtn').classList.remove('hidden');
+  $('oSign').value='1';$('oKarat').value='21';$('oQty').value='';$('oGold').value='0';$('oWageRate').value='';$('oWages').value='0';$('oRef').value='';updateRefLabel('o');$('oDate').value=today();updateEqPreview('o');
+}
+async function saveOpening(both=false){
+  const distributorId=num($('oDistributor').value);if(!distributorId)return toast('أضف موزعاً أولاً من تبويب الموزعون');
+  const id=$('oEditId').value;
+  const sign=num($('oSign').value)||1;
+  const gold=Math.abs(num($('oGold').value))*sign;
+  const wages=Math.abs(num($('oWages').value))*sign;
+  const base={distributorId,karat:$('oKarat').value,qty:optInt($('oQty').value),gold,wageRate:optInt($('oWageRate').value),wages,date:$('oDate').value,ref:$('oRef').value.trim()};
+  if(id){
+    await put('openings',{...base,source:$('oSource').value,id:Number(id)});
+    toast('تم تحديث الرصيد الافتتاحي');
+  }else if(both){
+    await add('openings',{...base,source:'ledger'});
+    await add('openings',{...base,source:'document'});
+    toast('تم حفظ الرصيد للدفتري والمستندي معاً');
+  }else{
+    await add('openings',{...base,source:$('oSource').value});
+    toast('تم حفظ الرصيد الافتتاحي');
+  }
+  resetOpeningForm();await refreshAll();
+}
+async function editOpening(id){
+  const o=(await all('openings')).find(x=>x.id===id);if(!o)return;
+  const isNeg=o.gold<0||o.wages<0;
+  $('oEditId').value=o.id;$('oDistributor').value=o.distributorId;$('oSource').value=o.source;
+  $('oSign').value=isNeg?'-1':'1';
+  $('oKarat').value=o.karat||'';$('oQty').value=o.qty??'';
+  $('oGold').value=Math.abs(o.gold);$('oWageRate').value=o.wageRate??'';$('oWages').value=Math.abs(o.wages);$('oDate').value=o.date||today();$('oRef').value=[o.ref,o.entryNo,o.pageNo].filter(Boolean).join(' / ');updateRefLabel('o');
+  updateEqPreview('o');
+  $('oFormTitle').textContent='تعديل الرصيد الافتتاحي';$('oCancelBtn').classList.remove('hidden');$('oSaveBothBtn').classList.add('hidden');window.scrollTo({top:0,behavior:'smooth'});
+}
+async function deleteOpening(id){if(await confirmDelete('حذف هذا الرصيد الافتتاحي؟')){await del('openings',id);toast('تم الحذف');await refreshAll();}}
+async function renderOpenings(){
+  const [os,ds]=await Promise.all([all('openings'),all('distributors')]);
+  const names=Object.fromEntries(ds.map(d=>[d.id,d.name]));
+  $('openingRows').innerHTML=os.map(x=>`<tr>
+    <td>${esc(names[x.distributorId]||'—')}</td><td>${sourceName(x.source)}</td><td>${esc(x.date)}</td>
+    <td>${fmtKarat(x.karat)}</td><td class="num">${fmtOptInt(x.qty)}</td>
+    <td class="num">${fmt(x.gold)}</td><td class="num"><strong>${fmt(toEq21(x.gold,x.karat))}</strong></td>
+    <td class="num">${fmtOptInt(x.wageRate)}</td><td class="num">${money(x.wages)}</td><td>${esc(formatRef(x))}</td>
+    <td><button class="sm" onclick="editOpening(${x.id})">تعديل</button> <button class="sm danger" onclick="deleteOpening(${x.id})">حذف</button></td>
+  </tr>`).join('')||'<tr><td colspan="11" class="empty">لا توجد أرصدة افتتاحية</td></tr>';
+}
+async function renderOpeningSummary(){
+  const ds=await all('distributors'),rows=[];
+  const totals={ledger:{opening:blank(),in:blank(),out:blank(),closing:blank()},document:{opening:blank(),in:blank(),out:blank(),closing:blank()}};
+  for(const d of ds){
+    for(const source of ['ledger','document']){
+      const c=await calcFor(d.id,source,null,null,'all','eq21');rows.push({name:d.name,source,...c});
+      for(const k of ['opening','in','out','closing']){totals[source][k].gold+=c[k].gold;totals[source][k].wages+=c[k].wages;}
+    }
+  }
+  const rowHtml=rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${sourceName(r.source)}</td>
+    <td class="num">${fmt(r.opening.gold)}</td><td class="num">${money(r.opening.wages)}</td>
+    <td class="num">${fmt(r.in.gold)}</td><td class="num">${money(r.in.wages)}</td>
+    <td class="num">${fmt(r.out.gold)}</td><td class="num">${money(r.out.wages)}</td>
+    <td class="num"><strong>${fmt(r.closing.gold)}</strong></td><td class="num"><strong>${money(r.closing.wages)}</strong></td></tr>`).join('');
+  const totalRows=['ledger','document'].map(s=>{const t=totals[s];return `<tr><th colspan="2">الإجمالي ${sourceName(s)}</th>
+    <th>${fmt(t.opening.gold)}</th><th>${money(t.opening.wages)}</th>
+    <th>${fmt(t.in.gold)}</th><th>${money(t.in.wages)}</th>
+    <th>${fmt(t.out.gold)}</th><th>${money(t.out.wages)}</th>
+    <th>${fmt(t.closing.gold)}</th><th>${money(t.closing.wages)}</th></tr>`;}).join('');
+  $('openingSummaryRows').innerHTML=(rowHtml||'<tr><td colspan="10" class="empty">أضف الموزعين لعرض الملخص</td></tr>')+totalRows;
+}
+
+// Transactions
+function resetTransactionForm(){
+  $('tEditId').value='';$('tFormTitle').textContent='تسجيل حركة حساب';$('tCancelBtn').classList.add('hidden');
+  $('tKarat').value='21';$('tQty').value='';$('tGold').value='0';$('tWageRate').value='';$('tWages').value='0';$('tRef').value='';$('tNote').value='';updateRefLabel('t');$('tDate').value=today();updateEqPreview('t');
+}
+async function saveTransaction(){
+  const distributorId=num($('tDistributor').value);
+  if(!distributorId)return toast('أضف موزعاً أولاً من تبويب الموزعون','err');
+  const source=$('tSource').value, type=$('tType').value, date=$('tDate').value;
+  const karat=$('tKarat').value, ref=$('tRef').value.trim(), note=$('tNote').value.trim();
+  const gold=num($('tGold').value), wages=num($('tWages').value);
+  if(gold<0||wages<0)return toast('خطأ: أدخل الحركة بقيم موجبة وحدد وارد أو صادر','err');
+  if(gold===0&&wages===0)return toast('تنبيه: أدخل كمية الذهب أو إجمالي الأجور أولاً','warn');
+  if(!date)return toast('تنبيه: حدد تاريخ الحركة','warn');
+
+  const id=$('tEditId').value;
+  const existing=await all('transactions');
+
+  // فحص تكرار رقم القيد/السند لنفس الموزع والمصدر
+  if(ref){
+    const dup=existing.find(x=>x.distributorId===distributorId&&x.source===source&&(x.ref||'').trim()===ref&&String(x.id)!==String(id||''));
+    if(dup){
+      const ok=await confirmWarning('تنبيه: تكرار رقم القيد/السند',`المرجع «${ref}» مسجل مسبقاً لهذا الموزع في ${sourceName(source)} بتاريخ ${dup.date}. هل تريد الحفظ رغم التكرار؟`);
+      if(!ok)return;
+    }
+  }
+
+  // فحص تجاوز الصادر للرصيد المتاح
+  if(type==='out'){
+    const bal=await calcFor(distributorId,source,null,null,'all','eq21');
+    let availG=bal.closing.gold, availW=bal.closing.wages;
+    if(id){
+      const old=existing.find(x=>String(x.id)===String(id));
+      if(old&&old.distributorId===distributorId&&old.source===source){
+        const sign=old.type==='in'?-1:1;
+        availG+=toEq21(old.gold,old.karat)*sign;
+        availW+=old.wages*sign;
+      }
+    }
+    const reqG=toEq21(gold,karat);
+    if(reqG>availG+0.001||wages>availW+1){
+      const ok=await confirmWarning('تنبيه: تجاوز الرصيد المتاح',`الصادر المطلوب (${fmt(reqG)} جم مكافئ 21 | ${money(wages)} ريال) يتجاوز الرصيد المتاح (${fmt(availG)} جم | ${money(availW)} ريال) في ${sourceName(source)}. هل تريد الحفظ؟`);
+      if(!ok)return;
+    }
+  }
+
+  const obj={distributorId,source,type,date,karat,qty:optInt($('tQty').value),gold,wageRate:optInt($('tWageRate').value),wages,ref,note};
+  if(id){obj.id=Number(id);await put('transactions',obj);toast('تم تحديث الحركة');}
+  else{await add('transactions',obj);toast('تم حفظ الحركة');}
+  resetTransactionForm();await refreshAll();
+}
+async function editTransaction(id){
+  const t=(await all('transactions')).find(x=>x.id===id);if(!t)return;
+  $('tEditId').value=t.id;$('tDistributor').value=t.distributorId;$('tSource').value=t.source;$('tType').value=t.type;
+  $('tDate').value=t.date||today();$('tKarat').value=t.karat||'';$('tQty').value=t.qty??'';
+  $('tGold').value=t.gold;$('tWageRate').value=t.wageRate??'';$('tWages').value=t.wages;$('tRef').value=[t.ref,t.entryNo,t.pageNo].filter(Boolean).join(' / ');$('tNote').value=t.note||'';updateRefLabel('t');
+  updateEqPreview('t');
+  $('tFormTitle').textContent='تعديل حركة حساب';$('tCancelBtn').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});
+}
+function sourceName(s){return s==='ledger'?'دفترية':'مستندية'}
+function typeName(t){return t==='in'?'وارد':'صادر'}
+async function renderTransactions(){
+  const [ts,ds]=await Promise.all([all('transactions'),all('distributors')]);
+  const names=Object.fromEntries(ds.map(d=>[d.id,d.name]));
+  const fd=$('tfDist').value,fs=$('tfSource').value,fk=$('tfKarat').value,ft=$('tfType').value,fq=$('tfQuery').value.trim().toLowerCase();
+  const list=ts.filter(x=>(fd==='all'||String(x.distributorId)===fd)&&(fs==='all'||x.source===fs)&&matchKarat(x,fk)&&(ft==='all'||x.type===ft)&&(!fq||(x.entryNo||'').toLowerCase().includes(fq)||(x.pageNo||'').toLowerCase().includes(fq)||(x.ref||'').toLowerCase().includes(fq)||(x.note||'').toLowerCase().includes(fq)))
+    .sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  $('transactionRows').innerHTML=list.map(x=>`<tr>
+    <td>${esc(x.date)}</td><td>${esc(names[x.distributorId]||'—')}</td><td>${sourceName(x.source)}</td>
+    <td><span class="badge ${x.type==='in'?'type-in':'type-out'}">${typeName(x.type)}</span></td>
+    <td>${fmtKarat(x.karat)}</td><td class="num">${fmtOptInt(x.qty)}</td>
+    <td class="num">${fmt(x.gold)}</td><td class="num"><strong>${fmt(toEq21(x.gold,x.karat))}</strong></td>
+    <td class="num">${fmtOptInt(x.wageRate)}</td><td class="num">${money(x.wages)}</td><td>${esc(formatRef(x))}</td><td>${esc(x.note)}</td>
+    <td><button class="sm" onclick="editTransaction(${x.id})">تعديل</button> <button class="sm danger" onclick="deleteTransaction(${x.id})">حذف</button></td>
+  </tr>`).join('')||'<tr><td colspan="13" class="empty">لا توجد حركات مطابقة</td></tr>';
+}
+async function deleteTransaction(id){if(await confirmDelete('حذف هذه الحركة؟')){await del('transactions',id);toast('تم حذف الحركة');await refreshAll();}}
+
+async function renderDocuments(){
+  const [ts,ds]=await Promise.all([all('transactions'),all('distributors')]);
+  const names=Object.fromEntries(ds.map(d=>[d.id,d.name]));
+  const fd=$('dfDist').value,fk=$('dfKarat').value,fq=$('dfQuery').value.trim().toLowerCase();
+  const rows=ts.filter(x=>x.source==='document'&&(fd==='all'||String(x.distributorId)===fd)&&matchKarat(x,fk)&&(!fq||(x.entryNo||'').toLowerCase().includes(fq)||(x.pageNo||'').toLowerCase().includes(fq)||(x.ref||'').toLowerCase().includes(fq)||(x.note||'').toLowerCase().includes(fq)))
+    .sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  $('documentRows').innerHTML=rows.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(names[x.distributorId]||'—')}</td>
+    <td><span class="badge ${x.type==='in'?'type-in':'type-out'}">${typeName(x.type)}</span></td>
+    <td>${fmtKarat(x.karat)}</td><td class="num">${fmtOptInt(x.qty)}</td>
+    <td class="num">${fmt(x.gold)}</td><td class="num"><strong>${fmt(toEq21(x.gold,x.karat))}</strong></td>
+    <td class="num">${fmtOptInt(x.wageRate)}</td><td class="num">${money(x.wages)}</td><td>${esc(formatRef(x))}</td><td>${esc(x.note)}</td></tr>`).join('')||'<tr><td colspan="11" class="empty">لا توجد سندات مسجلة</td></tr>';
+}
+
+// Stocktakes
+function resetStocktakeForm(){
+  $('sEditId').value='';$('sFormTitle').textContent='إدخال نتيجة الجرد الفعلي';$('sCancelBtn').classList.add('hidden');
+  $('sKarat').value='21';$('sQty').value='';$('sGold').value='0';$('sWageRate').value='';$('sWages').value='0';$('sRef').value='';$('sNote').value='';$('sDate').value=today();updateEqPreview('s');
+}
+async function saveStocktake(){
+  const distributorId=num($('sDistributor').value);if(!distributorId)return toast('أضف موزعاً أولاً من تبويب الموزعون');
+  const id=$('sEditId').value;
+  const obj={distributorId,date:$('sDate').value,karat:$('sKarat').value,qty:optInt($('sQty').value),gold:num($('sGold').value),wageRate:optInt($('sWageRate').value),wages:num($('sWages').value),ref:$('sRef').value.trim(),note:$('sNote').value.trim()};
+  if(id){obj.id=Number(id);await put('stocktakes',obj);toast('تم تحديث محضر الجرد');}
+  else{await add('stocktakes',obj);toast('تم حفظ محضر الجرد');}
+  resetStocktakeForm();await refreshAll();
+}
+async function editStocktake(id){
+  const s=(await all('stocktakes')).find(x=>x.id===id);if(!s)return;
+  $('sEditId').value=s.id;$('sDistributor').value=s.distributorId;$('sDate').value=s.date||today();
+  $('sKarat').value=s.karat||'';$('sQty').value=s.qty??'';
+  $('sGold').value=s.gold;$('sWageRate').value=s.wageRate??'';$('sWages').value=s.wages;$('sRef').value=s.ref||'';$('sNote').value=s.note||'';
+  updateEqPreview('s');
+  $('sFormTitle').textContent='تعديل محضر الجرد';$('sCancelBtn').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});
+}
+async function deleteStocktake(id){if(await confirmDelete('حذف محضر الجرد؟')){await del('stocktakes',id);toast('تم الحذف');await refreshAll();}}
+async function renderStocktakes(){
+  const [ss,ds]=await Promise.all([all('stocktakes'),all('distributors')]);
+  const names=Object.fromEntries(ds.map(d=>[d.id,d.name]));
+  $('stockRows').innerHTML=ss.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(names[x.distributorId]||'—')}</td>
+    <td>${fmtKarat(x.karat)}</td><td class="num">${fmtOptInt(x.qty)}</td>
+    <td class="num">${fmt(x.gold)}</td><td class="num"><strong>${fmt(toEq21(x.gold,x.karat))}</strong></td>
+    <td class="num">${fmtOptInt(x.wageRate)}</td><td class="num">${money(x.wages)}</td><td>${esc(x.ref)}</td><td>${esc(x.note)}</td>
+    <td><button class="sm" onclick="editStocktake(${x.id})">تعديل</button> <button class="sm danger" onclick="deleteStocktake(${x.id})">حذف</button></td></tr>`).join('')||'<tr><td colspan="11" class="empty">لا توجد محاضر جرد</td></tr>';
+}
+
+function blank(){return {gold:0,wages:0}}
+async function calcFor(did,source,from,to,karat='all',mode='eq21'){
+  const [os,ts]=await Promise.all([all('openings'),all('transactions')]);
+  const op=os.filter(x=>x.distributorId===did&&x.source===source&&matchKarat(x,karat));
+  const opening=op.reduce((a,x)=>({gold:a.gold+itemWeight(x,mode),wages:a.wages+x.wages}),blank());
+  const tx=ts.filter(x=>x.distributorId===did&&x.source===source&&matchKarat(x,karat)&&(!from||!x.date||x.date>=from)&&(!to||!x.date||x.date<=to));
+  const sums={in:blank(),out:blank()};
+  tx.forEach(x=>{sums[x.type].gold+=itemWeight(x,mode);sums[x.type].wages+=x.wages;});
+  return {opening,in:sums.in,out:sums.out,closing:{gold:opening.gold+sums.in.gold-sums.out.gold,wages:opening.wages+sums.in.wages-sums.out.wages}};
+}
+
+function diffClass(val,tol=0.001){return Math.abs(val)<=tol?'good':'bad'}
+
+async function renderReport(){
+  const [ds,ss,ts]=await Promise.all([all('distributors'),all('stocktakes'),all('transactions')]);
+  const selected=$('rDistributor').value,karat=$('rKarat').value,mode=$('rWeightMode').value,from=$('rFrom').value,to=$('rTo').value,basis=$('rBasis').value;
+  lastWeightLabel=mode==='eq21'?'مكافئ 21':'وزن فعلي';
+  const list=selected==='all'?ds:ds.filter(d=>String(d.id)===selected);
+  let rows=[];
+  for(const d of list){
+    const l=await calcFor(d.id,'ledger',from,to,karat,mode),v=await calcFor(d.id,'document',from,to,karat,mode);
+    const sign=basis==='document-ledger'?1:-1;
+    const stock=ss.filter(x=>x.distributorId===d.id&&matchKarat(x,karat)&&(!to||x.date<=to)).sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
+    const stockW=stock?itemWeight(stock,mode):null;
+    rows.push({d,l,v,stock,dg:(v.closing.gold-l.closing.gold)*sign,dw:(v.closing.wages-l.closing.wages)*sign,sg:stockW,sw:stock?stock.wages:null,stockDiff:stockW!==null?stockW-l.closing.gold:null,stockWageDiff:stock?stock.wages-l.closing.wages:null});
+  }
+  lastReport=rows;
+  const total=rows.reduce((a,r)=>{for(const k of ['opening','in','out','closing']){a.l[k].gold+=r.l[k].gold;a.l[k].wages+=r.l[k].wages;a.v[k].gold+=r.v[k].gold;a.v[k].wages+=r.v[k].wages;}return a},{l:{opening:blank(),in:blank(),out:blank(),closing:blank()},v:{opening:blank(),in:blank(),out:blank(),closing:blank()}});
+  const section=(label,key)=>`<tr><td>${label}</td><td class="num">${fmt(total.l[key].gold)}</td><td class="num">${fmt(total.v[key].gold)}</td><td class="num">${money(total.l[key].wages)}</td><td class="num">${money(total.v[key].wages)}</td></tr>`;
+
+  // تفصيل حسب العيار (دفتري مقابل مستندي)
+  const karats=['24','22','21','18',''];
+  const kRows=[];
+  for(const k of karats){
+    const kf=k===''?'none':k;
+    let lg=0,vg=0;
+    for(const d of list){
+      const cl=await calcFor(d.id,'ledger',from,to,kf,'raw');
+      const cv=await calcFor(d.id,'document',from,to,kf,'raw');
+      lg+=cl.closing.gold; vg+=cv.closing.gold;
+    }
+    if(Math.abs(lg)>0.0005||Math.abs(vg)>0.0005){
+      const label=k===''?'غير محدد':'عيار '+k;
+      const diff=vg-lg;
+      kRows.push(`<tr><td>${label}</td><td class="num">${fmt(lg)}</td><td class="num">${fmt(vg)}</td><td class="num ${diffClass(diff)}">${fmt(diff)}</td></tr>`);
+    }
+  }
+  const karatHtml=kRows.length?`<div class="panel"><h2>ملخص الأرصدة الختامية حسب العيار (وزن فعلي بالجرام)</h2><div class="tablewrap"><table>
+    <thead><tr><th>العيار</th><th>الدفتري (جم)</th><th>المستندي (جم)</th><th>الفرق (جم)</th></tr></thead>
+    <tbody>${kRows.join('')}</tbody>
+  </table></div></div>`:'';
+
+  let detailHtml='';
+  if(selected!=='all'&&list.length===1){
+    const d=list[0], r=rows[0];
+    const buildLedgerTable=(source,title,openingObj)=>{
+      let runG=openingObj.gold, runW=openingObj.wages;
+      const dTx=ts.filter(x=>x.distributorId===d.id&&x.source===source&&matchKarat(x,karat)&&(!from||!x.date||x.date>=from)&&(!to||!x.date||x.date<=to)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+      const openRow=`<tr style="background:#ffffff06"><td>—</td><td colspan="5"><strong>الرصيد الافتتاحي</strong></td><td class="num">—</td><td class="num">—</td><td class="num"><strong>${fmt(runG)}</strong></td><td class="num"><strong>${money(runW)}</strong></td><td colspan="2">—</td></tr>`;
+      const txRows=dTx.map(x=>{
+        const w=itemWeight(x,mode);
+        const s=x.type==='in'?1:-1;
+        runG+=w*s; runW+=x.wages*s;
+        return `<tr><td>${esc(x.date)}</td><td><span class="badge ${x.type==='in'?'type-in':'type-out'}">${typeName(x.type)}</span></td>
+          <td>${fmtKarat(x.karat)}</td><td class="num">${fmtOptInt(x.qty)}</td><td class="num">${fmt(x.gold)}</td>
+          <td class="num">${fmt(w)}</td><td class="num">${fmtOptInt(x.wageRate)}</td><td class="num">${money(x.wages)}</td>
+          <td class="num"><strong>${fmt(runG)}</strong></td><td class="num"><strong>${money(runW)}</strong></td>
+          <td>${esc(formatRef(x))}</td><td>${esc(x.note)}</td></tr>`;
+      }).join('');
+      return `<div class="panel"><h2>كشف الحساب التراكمي (${title}): ${esc(d.name)}</h2><div class="tablewrap"><table>
+        <thead><tr><th>التاريخ</th><th>النوع</th><th>العيار</th><th>العدد</th><th>الكمية (جم)</th><th>المحتسب (${lastWeightLabel})</th><th>أجرة الجرام</th><th>إجمالي الأجور</th><th>الرصيد التراكمي ذهب</th><th>الرصيد التراكمي أجور</th><th>القيد / السند</th><th>البيان</th></tr></thead>
+        <tbody>${openRow}${txRows||'<tr><td colspan="12" class="empty">لا توجد حركات في هذه الفترة</td></tr>'}</tbody>
+      </table></div></div>`;
+    };
+    detailHtml=buildLedgerTable('ledger','السجلات الدفترية',r.l.opening)+buildLedgerTable('document','السندات المؤيدة',r.v.opening);
+  }
+
+  $('printBanner').innerHTML=`<strong>مكتب جائز العباسي | كشف مطابقة حسابات الموزعين</strong><br><small>تاريخ الطباعة: ${today()} · الوحدة: ${lastWeightLabel} · العيار: ${karat==='all'?'جميع الأعيرة':'عيار '+esc(karat)}</small>`;
+
+  $('reportOutput').innerHTML=`
+  <div class="panel"><h2>ملخص إجمالي المطابقة (${lastWeightLabel})</h2>
+    <div class="tablewrap"><table><thead><tr><th>البيان</th><th>دفتر (${lastWeightLabel})</th><th>مستند (${lastWeightLabel})</th><th>دفتر إجمالي الأجور (ريال)</th><th>مستند إجمالي الأجور (ريال)</th></tr></thead>
+    <tbody>${section('الرصيد الافتتاحي','opening')}${section('إجمالي الوارد','in')}${section('إجمالي الصادر','out')}${section('الرصيد الختامي المحسوب','closing')}</tbody></table></div>
+    <p class="note">الوحدة: ${lastWeightLabel} · العيار: ${karat==='all'?'جميع الأعيرة':'عيار '+esc(karat)} · الفترة: ${esc(from||'بداية البيانات')} إلى ${esc(to||'نهاية البيانات')}.</p>
+  </div>
+  <div class="panel"><h2>كشف المطابقة حسب الموزع</h2>
+    <div class="tablewrap"><table><thead>
+      <tr><th rowspan="2">الموزع</th><th colspan="2">الدفتري الختامي</th><th colspan="2">المستندي الختامي</th><th colspan="2">الفرق (${basis==='document-ledger'?'مستندي − دفتري':'دفتري − مستندي'})</th><th colspan="2">الجرد الفعلي</th><th colspan="2">فرق الجرد عن الدفتر</th><th rowspan="2">الحالة</th></tr>
+      <tr><th>ذهب</th><th>إجمالي الأجور</th><th>ذهب</th><th>إجمالي الأجور</th><th>ذهب</th><th>إجمالي الأجور</th><th>ذهب (${lastWeightLabel})</th><th>أجور</th><th>ذهب</th><th>أجور</th></tr>
+    </thead><tbody>${rows.map(r=>{
+      const ok=Math.abs(r.dg)<=0.001&&Math.abs(r.dw)<1;
+      return `<tr><td>${esc(r.d.name)}</td><td class="num">${fmt(r.l.closing.gold)}</td><td class="num">${money(r.l.closing.wages)}</td>
+        <td class="num">${fmt(r.v.closing.gold)}</td><td class="num">${money(r.v.closing.wages)}</td>
+        <td class="num ${diffClass(r.dg)}">${fmt(r.dg)}</td><td class="num ${diffClass(r.dw,0.5)}">${money(r.dw)}</td>
+        <td class="num">${r.sg===null?'—':fmt(r.sg)}</td><td class="num">${r.sw===null?'—':money(r.sw)}</td>
+        <td class="num ${r.stockDiff===null?'':diffClass(r.stockDiff)}">${r.stockDiff===null?'—':fmt(r.stockDiff)}</td>
+        <td class="num ${r.stockWageDiff===null?'':diffClass(r.stockWageDiff,0.5)}">${r.stockWageDiff===null?'—':money(r.stockWageDiff)}</td>
+        <td><span class="badge ${ok?'ok':'diff'}">${ok?'متطابق':'يوجد فرق'}</span></td></tr>`;
+    }).join('')||'<tr><td colspan="12" class="empty">لا توجد بيانات</td></tr>'}</tbody></table></div>
+  </div>${karatHtml}${detailHtml}`;
+}
+
+async function printAccountStatement(source){
+  const [ds,ts]=await Promise.all([all('distributors'),all('transactions')]);
+  const selected=$('rDistributor').value, karat=$('rKarat').value, mode=$('rWeightMode').value, from=$('rFrom').value, to=$('rTo').value;
+  const style=$('rPrintStyle')?$('rPrintStyle').value:'color';
+  const weightLbl=mode==='eq21'?'مكافئ 21':'وزن فعلي';
+  const list=selected==='all'?ds:ds.filter(d=>String(d.id)===selected);
+  if(!list.length)return toast('لا يوجد موزعون لطباعة كشفهم','warn');
+
+  const srcTitle=source==='ledger'?'كشف حساب تفصيلي — السجلات الدفترية':'كشف حساب تفصيلي — السندات المؤيدة';
+  const refCol=source==='ledger'?'القيد / الصفحة':'رقم السند';
+
+  const panels=[];
+  for(const d of list){
+    const calc=await calcFor(d.id,source,from,to,karat,mode);
+    let runG=calc.opening.gold, runW=calc.opening.wages;
+    const dTx=ts.filter(x=>x.distributorId===d.id&&x.source===source&&matchKarat(x,karat)&&(!from||!x.date||x.date>=from)&&(!to||!x.date||x.date<=to)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+    const openRow=`<tr style="background:#ffffff06"><td>—</td><td colspan="5"><strong>الرصيد الافتتاحي</strong></td><td class="num">—</td><td class="num">—</td><td class="num"><strong>${fmt(runG)}</strong></td><td class="num"><strong>${money(runW)}</strong></td><td colspan="2">—</td></tr>`;
+    const txRows=dTx.map(x=>{
+      const w=itemWeight(x,mode), s=x.type==='in'?1:-1;
+      runG+=w*s; runW+=x.wages*s;
+      return `<tr><td>${esc(x.date)}</td><td><span class="badge ${x.type==='in'?'type-in':'type-out'}">${typeName(x.type)}</span></td>
+        <td>${fmtKarat(x.karat)}</td><td class="num">${fmtOptInt(x.qty)}</td><td class="num">${fmt(x.gold)}</td>
+        <td class="num">${fmt(w)}</td><td class="num">${fmtOptInt(x.wageRate)}</td><td class="num">${money(x.wages)}</td>
+        <td class="num"><strong>${fmt(runG)}</strong></td><td class="num"><strong>${money(runW)}</strong></td>
+        <td>${esc(formatRef(x))}</td><td>${esc(x.note)}</td></tr>`;
+    }).join('');
+    const closeRow=`<tr><th colspan="8">الرصيد الختامي (${esc(d.name)})</th><th>${fmt(calc.closing.gold)}</th><th>${money(calc.closing.wages)}</th><th colspan="2">وارد: ${fmt(calc.in.gold)} | صادر: ${fmt(calc.out.gold)}</th></tr>`;
+    panels.push(`<div class="panel stmt-break">
+      <h2>${srcTitle}: ${esc(d.name)}</h2>
+      <p class="note">الوحدة: ${weightLbl} · العيار: ${karat==='all'?'جميع الأعيرة':'عيار '+esc(karat)} · الفترة: ${esc(from||'بداية البيانات')} إلى ${esc(to||'نهاية البيانات')}</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>التاريخ</th><th>النوع</th><th>العيار</th><th>العدد</th><th>الكمية (جم)</th><th>المحتسب (${weightLbl})</th><th>أجرة الجرام</th><th>إجمالي الأجور</th><th>الرصيد التراكمي ذهب</th><th>الرصيد التراكمي أجور</th><th>${refCol}</th><th>البيان</th></tr></thead>
+        <tbody>${openRow}${txRows||'<tr><td colspan="12" class="empty">لا توجد حركات في هذه الفترة</td></tr>'}${closeRow}</tbody>
+      </table></div>
+    </div>`);
+  }
+
+  $('printBanner').innerHTML=`<strong>مكتب جائز العباسي | ${srcTitle}</strong><br><small>تاريخ الطباعة: ${today()} · النطاق: ${selected==='all'?'جميع الموزعين':esc(list[0].name)} · الوحدة: ${weightLbl}</small>`;
+  $('reportOutput').innerHTML=panels.join('');
+
+  document.body.classList.remove('print-color','print-bw');
+  document.body.classList.add(style==='color'?'print-color':'print-bw');
+  window.print();
+  setTimeout(()=>document.body.classList.remove('print-color','print-bw'),1000);
+}
+
+async function printReport(style='bw'){
+  const activeTab=document.querySelector('.tab:not(.hidden)')?.id||'reconciliation';
+  if(activeTab==='reconciliation'&&!lastReport.length)await renderReport();
+  if(!$('printBanner').innerHTML){
+    $('printBanner').innerHTML=`<strong>مكتب جائز العباسي | تقرير مطابقة حسابات الموزعين</strong><br><small>تاريخ الطباعة: ${today()}</small>`;
+  }
+  document.body.classList.remove('print-color','print-bw');
+  document.body.classList.add(style==='color'?'print-color':'print-bw');
+  window.print();
+  setTimeout(()=>document.body.classList.remove('print-color','print-bw'),1000);
+}
+
+function buildWhatsAppText(){
+  const karat=$('rKarat').value;
+  const lines=['*كشف مطابقة — مكتب جائز العباسي*',`التاريخ: ${today()} | الوحدة: ${lastWeightLabel}${karat==='all'?'':' | عيار '+karat}`,''];
+  for(const r of lastReport){
+    const ok=Math.abs(r.dg)<=0.001&&Math.abs(r.dw)<1;
+    lines.push(`• *${r.d.name}* (${ok?'متطابق':'يوجد فرق'})`);
+    lines.push(`  دفتري: ${fmt(r.l.closing.gold)} جم | ${money(r.l.closing.wages)} ريال`);
+    lines.push(`  مستندي: ${fmt(r.v.closing.gold)} جم | ${money(r.v.closing.wages)} ريال`);
+    if(!ok)lines.push(`  الفرق: ${fmt(r.dg)} جم | ${money(r.dw)} ريال`);
+    if(r.sg!==null)lines.push(`  الجرد الفعلي: ${fmt(r.sg)} جم (فرق: ${fmt(r.stockDiff)} جم)`);
+  }
+  return lines.join('\n');
+}
+
+async function sendWhatsAppToDistributor(){
+  if(!lastReport.length)await renderReport();
+  if(lastReport.length!==1)return toast('اختر موزعاً واحداً من القائمة للإرسال المباشر');
+  const d=lastReport[0].d;
+  const phone=String(d.phone||'').replace(/[^\d]/g,'');
+  if(!phone)return toast('أضف رقم هاتف للموزع من تبويب الموزعون أولاً');
+  const url=`https://wa.me/${phone}?text=${encodeURIComponent(buildWhatsAppText())}`;
+  window.open(url,'_blank');
+}
+
+async function exportTransactionsCSV(){
+  const [ts,ds]=await Promise.all([all('transactions'),all('distributors')]);
+  if(!ts.length)return toast('لا توجد حركات للتصدير');
+  const names=Object.fromEntries(ds.map(d=>[d.id,d.name]));
+  const head=['التاريخ','الموزع','المصدر','النوع','العيار','العدد','الكمية (جم)','المكافئ 21 (جم)','أجرة الجرام','إجمالي الأجور (ريال)','رقم القيد/الصفحة/السند','البيان'];
+  const lines=[head,...ts.map(x=>[x.date,names[x.distributorId]||'',sourceName(x.source),typeName(x.type),x.karat||'',x.qty??'',x.gold,toEq21(x.gold,x.karat).toFixed(3),x.wageRate??'',x.wages,formatRef(x),x.note])].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(','));
+  download('GoldPro-transactions-'+today()+'.csv','\ufeff'+lines.join('\r\n'),'text/csv;charset=utf-8');
+  toast('تم تصدير سجل الحركات CSV');
+}
+
+async function copyWhatsAppSummary(){
+  if(!lastReport.length)await renderReport();
+  if(!lastReport.length)return toast('لا توجد بيانات للمشاركة');
+  const karat=$('rKarat').value;
+  const lines=['*كشف مطابقة — مكتب جائز العباسي*',`التاريخ: ${today()} | الوحدة: ${lastWeightLabel}${karat==='all'?'':' | عيار '+karat}`,''];
+  for(const r of lastReport){
+    const ok=Math.abs(r.dg)<=0.001&&Math.abs(r.dw)<1;
+    lines.push(`• *${r.d.name}* (${ok?'متطابق':'يوجد فرق'})`);
+    lines.push(`  دفتري: ${fmt(r.l.closing.gold)} جم | ${money(r.l.closing.wages)} ريال`);
+    lines.push(`  مستندي: ${fmt(r.v.closing.gold)} جم | ${money(r.v.closing.wages)} ريال`);
+    if(!ok)lines.push(`  الفرق: ${fmt(r.dg)} جم | ${money(r.dw)} ريال`);
+    if(r.sg!==null)lines.push(`  الجرد الفعلي: ${fmt(r.sg)} جم (فرق: ${fmt(r.stockDiff)} جم)`);
+  }
+  try{await navigator.clipboard.writeText(lines.join('\n'));toast('تم نسخ ملخص واتساب');}
+  catch{toast('تعذر النسخ التلقائي — تأكد من صلاحية الحافظة','warn');}
+}
+
+function openDistributorReport(id){
+  showTab('reconciliation');
+  $('rDistributor').value=String(id);
+  renderReport();
+}
+
+async function renderDashboard(){
+  const [ds,ts,os,ss]=await Promise.all([all('distributors'),all('transactions'),all('openings'),all('stocktakes')]);
+  let matched=0, unmatchedNames=[];
+  const totL={opening:blank(),in:blank(),out:blank(),closing:blank()};
+  const totV={opening:blank(),in:blank(),out:blank(),closing:blank()};
+  const diffRows=[];
+
+  for(const d of ds){
+    const l=await calcFor(d.id,'ledger',null,null,'all','eq21');
+    const v=await calcFor(d.id,'document',null,null,'all','eq21');
+    for(const k of ['opening','in','out','closing']){
+      totL[k].gold+=l[k].gold; totL[k].wages+=l[k].wages;
+      totV[k].gold+=v[k].gold; totV[k].wages+=v[k].wages;
+    }
+    const dg=v.closing.gold-l.closing.gold, dw=v.closing.wages-l.closing.wages;
+    const ok=Math.abs(dg)<=0.001&&Math.abs(dw)<1;
+    if(ok)matched++; else unmatchedNames.push(d.name);
+    const stock=ss.filter(x=>x.distributorId===d.id).sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
+    const stockW=stock?toEq21(stock.gold,stock.karat):null;
+    diffRows.push(`<tr>
+      <td><strong>${esc(d.name)}</strong></td>
+      <td class="num">${fmt(l.closing.gold)}</td><td class="num">${money(l.closing.wages)}</td>
+      <td class="num">${fmt(v.closing.gold)}</td><td class="num">${money(v.closing.wages)}</td>
+      <td class="num ${diffClass(dg)}">${fmt(dg)}</td><td class="num ${diffClass(dw,0.5)}">${money(dw)}</td>
+      <td class="num">${stockW===null?'—':fmt(stockW)}</td>
+      <td><span class="badge ${ok?'ok':'diff'}">${ok?'متطابق':'يوجد فرق'}</span></td>
+      <td class="no-print"><button class="sm" onclick="openDistributorReport(${d.id})">كشف</button></td>
+    </tr>`);
+  }
+
+  const netDg=totV.closing.gold-totL.closing.gold, netDw=totV.closing.wages-totL.closing.wages;
+  const netOk=Math.abs(netDg)<=0.001&&Math.abs(netDw)<1;
+
+  $('metrics').innerHTML=`
+    <div class="metric"><small>الرصيد الدفتري الختامي</small><strong>${fmt(totL.closing.gold)} جم</strong><small class="num">${money(totL.closing.wages)} ريال</small></div>
+    <div class="metric"><small>الرصيد المستندي الختامي</small><strong>${fmt(totV.closing.gold)} جم</strong><small class="num">${money(totV.closing.wages)} ريال</small></div>
+    <div class="metric"><small>صافي الفرق (مستندي − دفتري)</small><strong class="${netOk?'good':'bad'}">${fmt(netDg)} جم</strong><small class="num ${diffClass(netDw,0.5)}">${money(netDw)} ريال</small></div>
+    <div class="metric"><small>حالة المطابقة (${ds.length} موزع)</small><strong class="${matched===ds.length&&ds.length?'good':'warn'}">${matched} / ${ds.length} متطابق</strong><small>${ts.length} حركة · ${os.length} افتتاحي</small></div>
+  `;
+
+  const alerts=[];
+  if(!ds.length)alerts.push('ابدأ بإضافة الموزعين من تبويب «الموزعون» ثم تسجيل الأرصدة الافتتاحية.');
+  if(unmatchedNames.length)alerts.push(`تجاوز/فرق مطابقة بين الدفتري والمستندي لدى: ${unmatchedNames.map(esc).join('، ')}.`);
+  const noOpening=ds.filter(d=>!os.some(o=>o.distributorId===d.id)).map(d=>d.name);
+  if(ds.length&&noOpening.length)alerts.push(`موزعون بدون رصيد افتتاحي مسجل: ${noOpening.map(esc).join('، ')}.`);
+
+  // رصد الأرصدة السالبة (تجاوزات)
+  const negList=[];
+  for(const d of ds){
+    const l=await calcFor(d.id,'ledger',null,null,'all','eq21'), v=await calcFor(d.id,'document',null,null,'all','eq21');
+    if(l.closing.gold<-0.001||v.closing.gold<-0.001||l.closing.wages<-1||v.closing.wages<-1)negList.push(d.name);
+  }
+  if(negList.length)alerts.push(`تجاوز رصيد (رصيد سالب في الذهب أو الأجور) لدى: ${negList.map(esc).join('، ')}.`);
+
+  // رصد المراجع المكررة
+  const seenRef=new Set(), dupRefs=[];
+  for(const x of ts){
+    const r=(x.ref||'').trim();
+    if(!r)continue;
+    const key=`${x.distributorId}|${x.source}|${r}`;
+    if(seenRef.has(key))dupRefs.push(r);
+    else seenRef.add(key);
+  }
+  if(dupRefs.length)alerts.push(`أرقام قيد/سند مكررة تتطلب المراجعة: ${[...new Set(dupRefs)].map(esc).join('، ')}.`);
+
+  $('dashAlerts').innerHTML=alerts.length?`<div class="panel" style="border-color:#a94740;background:#2b1e1d"><strong class="bad">تنبيهات الأخطاء والتجاوزات المحاسبية (${alerts.length}):</strong><div class="note" style="margin-top:6px;color:#f5dedb">${alerts.map(a=>'• '+a).join('<br>')}</div></div>`:'';
+
+  const balRow=(title,t)=>`<tr><td><strong>${title}</strong></td>
+    <td class="num">${fmt(t.opening.gold)}</td><td class="num">${money(t.opening.wages)}</td>
+    <td class="num">${fmt(t.in.gold)}</td><td class="num">${money(t.in.wages)}</td>
+    <td class="num">${fmt(t.out.gold)}</td><td class="num">${money(t.out.wages)}</td>
+    <td class="num"><strong>${fmt(t.closing.gold)}</strong></td><td class="num"><strong>${money(t.closing.wages)}</strong></td></tr>`;
+  $('dashBalanceRows').innerHTML=balRow('السجلات الدفترية',totL)+balRow('السندات المؤيدة',totV)+
+    `<tr><th>الفرق الإجمالي (مستندي − دفتري)</th>
+      <th class="${diffClass(totV.opening.gold-totL.opening.gold)}">${fmt(totV.opening.gold-totL.opening.gold)}</th><th class="${diffClass(totV.opening.wages-totL.opening.wages,0.5)}">${money(totV.opening.wages-totL.opening.wages)}</th>
+      <th class="${diffClass(totV.in.gold-totL.in.gold)}">${fmt(totV.in.gold-totL.in.gold)}</th><th class="${diffClass(totV.in.wages-totL.in.wages,0.5)}">${money(totV.in.wages-totL.in.wages)}</th>
+      <th class="${diffClass(totV.out.gold-totL.out.gold)}">${fmt(totV.out.gold-totL.out.gold)}</th><th class="${diffClass(totV.out.wages-totL.out.wages,0.5)}">${money(totV.out.wages-totL.out.wages)}</th>
+      <th class="${diffClass(netDg)}">${fmt(netDg)}</th><th class="${diffClass(netDw,0.5)}">${money(netDw)}</th></tr>`;
+
+  $('dashDiffRows').innerHTML=diffRows.join('')||'<tr><td colspan="10" class="empty">أضف موزعين لعرض مصفوفة المطابقة</td></tr>';
+
+  const names=Object.fromEntries(ds.map(d=>[d.id,d.name]));
+  $('recentRows').innerHTML=ts.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,8).map(x=>`<tr>
+    <td>${esc(x.date)}</td><td>${esc(names[x.distributorId]||'—')}</td>
+    <td><span class="badge ${x.type==='in'?'type-in':'type-out'}">${typeName(x.type)}</span></td>
+    <td>${sourceName(x.source)}</td>
+    <td>${fmtKarat(x.karat)}</td><td class="num">${fmt(x.gold)}</td><td class="num"><strong>${fmt(toEq21(x.gold,x.karat))}</strong></td>
+    <td class="num">${fmtOptInt(x.wageRate)}</td><td class="num">${money(x.wages)}</td></tr>`).join('')||'<tr><td colspan="9" class="empty">لا توجد حركات بعد</td></tr>';
+}
+
+function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+async function backupJSON(){const data={version:1,exportedAt:new Date().toISOString(),distributors:await all('distributors'),openings:await all('openings'),transactions:await all('transactions'),stocktakes:await all('stocktakes')};download('GoldPro-backup-'+today()+'.json',JSON.stringify(data,null,2),'application/json');toast('تم تنزيل النسخة الاحتياطية');}
+async function restoreJSON(e){
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const data=JSON.parse(await f.text());
+    if(!data.distributors||!data.transactions||!data.openings||!data.stocktakes)throw Error('ملف غير صالح');
+    if(!(await confirmWarning('استعادة نسخة احتياطية','ستتم إضافة البيانات الموجودة في الملف إلى البيانات الحالية. هل تريد المتابعة؟')))return;
+    for(const s of ['distributors','openings','transactions','stocktakes'])for(const x of data[s]){const y={...x};delete y.id;await add(s,y);}
+    await refreshAll();toast('تمت الاستعادة بنجاح');
+  }catch(err){toast('تعذر الاستعادة: '+err.message,'err');}
+  e.target.value='';
+}
+async function clearAll(){
+  if(!(await confirmDelete('تحذير: سيتم حذف جميع بيانات GoldPro نهائياً. هل أنت متأكد؟')))return;
+  for(const s of ['distributors','openings','transactions','stocktakes']){db.transaction(s,'readwrite').objectStore(s).clear();}
+  setTimeout(()=>{refreshAll();toast('تم مسح جميع البيانات');},300);
+}
+function downloadCSVTemplate(){
+  const head=['التاريخ','الموزع','المصدر','النوع','العيار','العدد','الكمية (جم)','أجرة الجرام','إجمالي الأجور (ريال)','المرجع','البيان'];
+  const sample=[today(),'موزع تجريبي','دفترية','وارد','21','5','100.000','1500','150000','101','دفعة أولى'];
+  const csv='\ufeff'+[head,sample].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  download('GoldPro-import-template.csv',csv,'text/csv;charset=utf-8');
+  toast('تم تنزيل نموذج CSV');
+}
+
+function parseCSVLine(line){
+  const res=[]; let cur='', inQ=false;
+  for(let i=0;i<line.length;i++){
+    const ch=line[i];
+    if(ch==='"'){if(inQ&&line[i+1]==='"'){cur+='"';i++;}else inQ=!inQ;}
+    else if(ch===','&&!inQ){res.push(cur.trim());cur='';}
+    else cur+=ch;
+  }
+  res.push(cur.trim());
+  return res;
+}
+
+async function importTransactionsCSV(e){
+  const f=e.target.files[0]; if(!f)return;
+  try{
+    const text=(await f.text()).replace(/^\ufeff/,'');
+    const lines=text.split(/\r?\n/).filter(l=>l.trim());
+    if(lines.length<2)return toast('الملف فارغ أو لا يحتوي على صفوف بيانات');
+    const ds=await all('distributors');
+    const byName=Object.fromEntries(ds.map(d=>[d.name.trim(),d.id]));
+    let added=0;
+    for(let i=1;i<lines.length;i++){
+      const cols=parseCSVLine(lines[i]);
+      if(cols.length<7)continue;
+      const [date,dName,srcTxt,typeTxt,karatTxt,qtyTxt,goldTxt,rateTxt,wagesTxt,ref,note]=cols;
+      if(!dName)continue;
+      let did=byName[dName.trim()];
+      if(!did){
+        did=await add('distributors',{name:dName.trim(),code:'',phone:'',note:'أُضيف تلقائياً عبر CSV',createdAt:new Date().toISOString()});
+        byName[dName.trim()]=did;
+      }
+      const source=(srcTxt||'').includes('مستند')||srcTxt==='document'?'document':'ledger';
+      const type=(typeTxt||'').includes('صادر')||typeTxt==='out'?'out':'in';
+      const karat=['24','22','21','18'].includes(String(karatTxt||'').replace(/[^\d]/g,''))?String(karatTxt).replace(/[^\d]/g,''):'';
+      const gold=Math.abs(num(goldTxt));
+      const wageRate=optInt(rateTxt);
+      const wages=wagesTxt!==undefined&&wagesTxt!==''?Math.abs(num(wagesTxt)):(wageRate!==null?Math.round(gold*wageRate):0);
+      await add('transactions',{distributorId:did,source,type,date:date||today(),karat,qty:optInt(qtyTxt),gold,wageRate,wages,ref:ref||'',note:note||''});
+      added++;
+    }
+    await refreshAll();
+    toast(`تم استيراد ${added} حركة بنجاح`);
+  }catch(err){toast('تعذر الاستيراد: '+err.message);}
+  e.target.value='';
+}
+
+function exportReportCSV(){
+  if(!lastReport.length)return toast('أنشئ التقرير أولاً');
+  const head=['الموزع',`دفتر (${lastWeightLabel})`,'دفتر إجمالي الأجور',`مستند (${lastWeightLabel})`,'مستند إجمالي الأجور','فرق الذهب','فرق الأجور',`الجرد (${lastWeightLabel})`,'فرق الجرد عن الدفتر'];
+  const lines=[head,...lastReport.map(r=>[r.d.name,r.l.closing.gold,r.l.closing.wages,r.v.closing.gold,r.v.closing.wages,r.dg,r.dw,r.sg??'',r.stockDiff??''])].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(','));
+  download('GoldPro-reconciliation-'+today()+'.csv','\ufeff'+lines.join('\r\n'),'text/csv;charset=utf-8');
+}
+init().catch(e=>{console.error(e);$('dbStatus').textContent='تعذر فتح قاعدة البيانات المحلية';});
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+[Unit]
+Description=GoldPro Accounting Sync Server
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/goldpro
+Environment=PORT=8080
+# أزل علامة # وحدد رمز PIN لحماية البيانات:
+# Environment=GOLDPRO_PIN=1234
+ExecStart=/usr/bin/python3 /opt/goldpro/server.py
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
